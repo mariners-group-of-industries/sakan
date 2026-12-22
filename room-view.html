@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop the Room — SAKAN Industries Limited</title>
+  <meta name="description" content="Explore SAKAN solid wood living, bedroom, dining, and office room suites interactively.">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
+</head>
+<body data-page="room-view">
+
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <p class="topbar-note">
+        <strong>SAKAN INDUSTRIES LIMITED</strong>
+        <span aria-hidden="true">·</span>
+        <span>100% Kiln-Seasoned Mahogany &amp; Segun Teak · Handcrafted Solid Wood Furniture</span>
+      </p>
+      <div class="topbar-controls">
+        <span style="color: var(--ink-on-dark-muted);">Default Timber:</span>
+        <div class="segmented-mini" role="group" aria-label="Default timber selection">
+          <button type="button" data-global-wood="mahogany" aria-pressed="true">
+            <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+            <span>Mahogany</span>
+          </button>
+          <button type="button" data-global-wood="teak" aria-pressed="false">
+            <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+            <span>Segun Teak</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="SAKAN Industries Limited Home">
+        <img src="assets/images/sakan-logo.png" alt="SAKAN Industries Limited" class="brand-logo" width="136" height="108">
+        <span class="brand-meta">
+          <span class="brand-meta-title">SAKAN Industries</span>
+          <span class="brand-meta-sub">Solid Wood Craft</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="categories.html" class="nav-link">Categories</a>
+        <a href="collection.html" class="nav-link">Collection (40)</a>
+        <a href="room-view.html" class="nav-link is-active" aria-current="page">Shop the Room</a>
+        <a href="timber-guide.html" class="nav-link">Timber Guide</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search furniture">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="wishlistFilterHeaderBtn" aria-label="Saved wishlist items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span class="badge-count" id="wishlistBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping cart" aria-controls="cartDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge-count" id="cartBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="openMobileNavBtn" aria-label="Open menu" aria-controls="mobileNavDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Shop the Room</span>
+        </nav>
+        <div class="page-hero-inner">
+          <div>
+            <p class="section-kicker">Interactive Room Explorer</p>
+            <h1 class="page-hero-title">Shop Directly From Curated Spaces</h1>
+            <p class="page-hero-desc">Select any numbered marker on the living sanctuary below to inspect Mahogany and Segun Teak options side by side.</p>
+          </div>
+          <a href="collection.html" class="btn btn-secondary">Browse Individual Pieces</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="room-explorer">
+          <div class="hotspot-canvas">
+            <img src="assets/images/scenes/hotspot-living.jpg" alt="SAKAN Architectural Living Room Showcase" fetchpriority="high" width="1280" height="800">
+            <button type="button" class="hotspot-pin" style="left: 28%; top: 76%;" data-hotspot-id="9" aria-pressed="true" aria-label="5-Seater Solid Wood Sofa Set">1</button>
+            <button type="button" class="hotspot-pin" style="left: 84%; top: 76%;" data-hotspot-id="10" aria-pressed="false" aria-label="Solid Wood Center &amp; Tea Table">2</button>
+            <button type="button" class="hotspot-pin" style="left: 11%; top: 68%;" data-hotspot-id="7" aria-pressed="false" aria-label="6-Seater Solid Wood Dining Set">3</button>
+            <button type="button" class="hotspot-pin" style="left: 73%; top: 70%;" data-hotspot-id="13" aria-pressed="false" aria-label="Bedside Nightstand Table">4</button>
+            <button type="button" class="hotspot-pin" style="left: 56%; top: 44%;" data-hotspot-id="39" aria-pressed="false" aria-label="Solid Timber Entrance Door Leaf">5</button>
+          </div>
+
+          <div class="hotspot-detail-card" id="hotspotCard" aria-live="polite">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Coordinated Room Suites -->
+    <section class="section section--subtle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Complete Room Pairings</p>
+            <h2 class="section-title">Coordinated Architectural Suites</h2>
+            <p class="section-subtitle">Add an entire room ensemble in your selected timber finish with a single click.</p>
+          </div>
+        </div>
+
+        <div class="room-suites-grid">
+          <article class="suite-card">
+            <div class="suite-card-media">
+              <img src="assets/images/scenes/hero-bedroom.jpg" alt="Master Bedroom Suite" loading="lazy" width="640" height="400">
+            </div>
+            <div class="suite-card-body">
+              <span class="category-feature-count">4 Coordinated Pieces</span>
+              <h3>Master Bedroom Suite</h3>
+              <ul class="suite-pieces">
+                <li>#01 King Size Solid Wood Bed (6′ × 7′)</li>
+                <li>#04 3-Door Grand Almirah</li>
+                <li>#06 Classic Solid Wood Dressing Table</li>
+                <li>#13 Bedside Nightstand Table</li>
+              </ul>
+              <div style="margin-top:auto; padding-top:12px; display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-suite="1,4,6,13">Add Full Suite to Cart</button>
+                <a href="collection.html?category=bedroom" class="btn btn-secondary btn-sm">Inspect</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="suite-card">
+            <div class="suite-card-media">
+              <img src="assets/images/scenes/hero-dining.jpg" alt="Grand Dining Room Ensemble" loading="lazy" width="640" height="400">
+            </div>
+            <div class="suite-card-body">
+              <span class="category-feature-count">3 Coordinated Pieces</span>
+              <h3>Grand Dining Ensemble</h3>
+              <ul class="suite-pieces">
+                <li>#07 6-Seater Solid Wood Dining Set</li>
+                <li>#30 Glass-Door Crockery Cabinet</li>
+                <li>#24 Dining Wagon &amp; Serving Trolley</li>
+              </ul>
+              <div style="margin-top:auto; padding-top:12px; display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-suite="7,30,24">Add Full Suite to Cart</button>
+                <a href="collection.html?category=dining" class="btn btn-secondary btn-sm">Inspect</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="suite-card">
+            <div class="suite-card-media">
+              <img src="assets/images/products/prod-33-conference-table.jpg" alt="Executive Office Suite" loading="lazy" width="640" height="400">
+            </div>
+            <div class="suite-card-body">
+              <span class="category-feature-count">4 Coordinated Pieces</span>
+              <h3>Executive Director Suite</h3>
+              <ul class="suite-pieces">
+                <li>#17 Executive Office Desk</li>
+                <li>#31 Glass-Door Library Bookcase</li>
+                <li>#32 4-Drawer Office File Cabinet</li>
+                <li>#34 Wooden Frame Office Visitor Chair</li>
+              </ul>
+              <div style="margin-top:auto; padding-top:12px; display:flex; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-suite="17,31,32,34">Add Full Suite to Cart</button>
+                <a href="collection.html?category=office" class="btn btn-secondary btn-sm">Inspect</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <img src="assets/images/sakan-logo-light.png" alt="SAKAN Industries Limited" class="footer-logo" width="150" height="119" loading="lazy">
+          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun Teak residential furniture, executive boardroom suites, and architectural timber doors.</p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="collection.html">Collection (40)</a></li>
+            <li><a href="room-view.html">Shop the Room</a></li>
+            <li><a href="timber-guide.html">Timber Guide</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="collection.html?category=bedroom">Bedroom</a></li>
+            <li><a href="collection.html?category=living">Living &amp; Decor</a></li>
+            <li><a href="collection.html?category=dining">Dining &amp; Kitchen</a></li>
+            <li><a href="collection.html?category=office">Office &amp; Study</a></li>
+            <li><a href="collection.html?category=utility">Kids &amp; Utility</a></li>
+            <li><a href="collection.html?category=doors">Solid Doors</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Client Services</h3>
+          <ul class="footer-links">
+            <li><button type="button" id="footerOpenCart">View Shopping Cart</button></li>
+            <li><a href="contact.html">Showroom Consultation</a></li>
+            <li><a href="contact.html">Custom Sizing &amp; Orders</a></li>
+            <li><a href="timber-guide.html">Timber Care Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 SAKAN INDUSTRIES LIMITED · All rights reserved</span>
+        <span>Dhaka, Bangladesh · Handcrafted Solid Hardwood Furniture</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 /**
- * SAKAN INDUSTRIES LIMITED — Flagship Showroom & Interactive MRP Application
- * Built with Modern Web Guidance standards: native <dialog> modals & drawers,
- * light-dismiss fallback, accessible keyboard tablist, container-query table,
- * timber variant switching, wishlist, compare tray, and persistent cart.
+ * SAKAN INDUSTRIES LIMITED — Multi-Page Storefront Application
+ * Shared interactive runtime across all 6 dedicated module pages:
+ * index.html, categories.html, collection.html, room-view.html,
+ * timber-guide.html, and contact.html.
  */
 
 (() => {
@@ -10,17 +10,19 @@
 
   const PRODUCTS = window.SAKAN_PRODUCTS || [];
   const CATEGORIES = window.SAKAN_CATEGORIES || [];
+  const PAGE = document.body.dataset.page || 'home';
+
+  const params = new URLSearchParams(window.location.search);
+  const initialCat = params.get('category');
+  const validCat = CATEGORIES.some((c) => c.id === initialCat) ? initialCat : 'all';
 
   const state = {
     globalWood: localStorage.getItem('sakan_wood') || 'mahogany',
     cardWoodOverrides: {},
-    category: 'all',
-    search: '',
+    category: validCat,
+    search: params.get('q') || '',
     sort: 'serial',
-    wishlistOnly: false,
-    showAllProducts: false,
-    mrpSearch: '',
-    mrpCategory: 'all',
+    wishlistOnly: params.get('wishlist') === '1',
     activeHotspotId: 9,
     quickViewId: 1,
     quickViewWood: 'mahogany',
@@ -73,7 +75,116 @@
   }
 
   /* ==========================================================================
-     Modern Web Guidance: Native <dialog> Close Reset & Light-Dismiss Fallback
+     Inject Shared Native <dialog> Suite, Compare Tray & Toast Across All Pages
+     ========================================================================== */
+  function injectSharedOverlays() {
+    if ($('#quickViewDialog')) return;
+    const html = `
+      <div class="compare-tray" id="compareTray" hidden aria-live="polite">
+        <div class="compare-tray-items" id="compareTrayItems"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="openCompareBtn">Compare</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="color: var(--ink-on-dark-muted);" id="clearCompareBtn">Clear</button>
+      </div>
+
+      <dialog id="quickViewDialog" class="modal-dialog" closedby="any" aria-labelledby="qvTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="qvTitle">Product Details</h1>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="icon-btn" id="qvPrevBtn" aria-label="Previous product">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <button type="button" class="icon-btn" id="qvNextBtn" aria-label="Next product">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+            <form method="dialog">
+              <button type="submit" class="icon-btn" value="close" aria-label="Close quick view" autofocus>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="modal-body" id="qvBody"></div>
+      </dialog>
+
+      <dialog id="cartDrawer" class="drawer-dialog" closedby="any" aria-labelledby="cartDrawerTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="cartDrawerTitle">Your Shopping Cart</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" value="close" aria-label="Close cart" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="drawer-body" id="cartDrawerBody"></div>
+        <div class="drawer-footer" id="cartDrawerFooter"></div>
+      </dialog>
+
+      <dialog id="checkoutDialog" class="modal-dialog modal-dialog--narrow" closedby="any" aria-labelledby="checkoutTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="checkoutTitle">Confirm Order &amp; Inquiry</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" value="close" aria-label="Close checkout" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="modal-body" id="checkoutBody"></div>
+      </dialog>
+
+      <dialog id="compareDialog" class="modal-dialog" closedby="any" aria-labelledby="compareTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="compareTitle">Compare Solid Wood Models</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" value="close" aria-label="Close compare" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="modal-body" id="compareBody"></div>
+      </dialog>
+
+      <dialog id="searchDialog" class="modal-dialog" closedby="any" aria-labelledby="searchDialogTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="searchDialogTitle">Search Collection</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" value="close" aria-label="Close search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="modal-body">
+          <label for="modalSearchInput" class="sr-only">Search catalog</label>
+          <input type="search" id="modalSearchInput" class="input-field" autofocus placeholder="Search by furniture name, room, or model number (e.g., King Bed, Sofa, Door)...">
+          <div class="search-results-list" id="modalSearchResults"></div>
+        </div>
+      </dialog>
+
+      <dialog id="mobileNavDialog" class="drawer-dialog drawer-dialog--left" closedby="any" aria-labelledby="mobileNavTitle">
+        <div class="modal-header">
+          <h1 class="modal-title" id="mobileNavTitle">SAKAN</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" value="close" aria-label="Close menu" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </form>
+        </div>
+        <nav class="drawer-body" aria-label="Mobile navigation" style="display:flex; flex-direction:column; gap:8px;">
+          <a href="index.html" class="nav-link ${PAGE === 'home' ? 'is-active' : ''}">Home</a>
+          <a href="categories.html" class="nav-link ${PAGE === 'categories' ? 'is-active' : ''}">Categories</a>
+          <a href="collection.html" class="nav-link ${PAGE === 'collection' ? 'is-active' : ''}">Collection (40)</a>
+          <a href="room-view.html" class="nav-link ${PAGE === 'room-view' ? 'is-active' : ''}">Shop the Room</a>
+          <a href="timber-guide.html" class="nav-link ${PAGE === 'timber-guide' ? 'is-active' : ''}">Timber Guide</a>
+          <a href="contact.html" class="nav-link ${PAGE === 'contact' ? 'is-active' : ''}">Contact</a>
+        </nav>
+      </dialog>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+  }
+
+  /* ==========================================================================
+     Modern Web Guidance: Dialog Reset & Light-Dismiss Fallback
      ========================================================================== */
   function installDialogFallbacks() {
     $$('dialog').forEach((dialog) => {
@@ -106,8 +217,91 @@
   }
 
   /* ==========================================================================
-     Accessible Category Tablist
+     Shared Product Card Renderer (Used on Home Featured & Full Collection Page)
      ========================================================================== */
+  function renderProductCard(p) {
+    const wood = getCardWood(p.id);
+    const activePrice = p[wood];
+    const altWood = wood === 'mahogany' ? 'teak' : 'mahogany';
+    const altPrice = p[altWood];
+    const altLabel = altWood === 'teak' ? 'Teak' : 'Mahogany';
+    const isSaved = state.wishlist.includes(p.id);
+    const isCompared = state.compare.includes(p.id);
+
+    return `
+      <article class="product-card" data-product-id="${p.id}">
+        <div class="product-media">
+          <img src="${p.image}" alt="${p.name}" loading="lazy" width="480" height="360">
+          <span class="product-serial">#${String(p.id).padStart(2, '0')}</span>
+          <div class="product-actions">
+            <button type="button" class="card-action-btn" data-quickview="${p.id}" aria-label="Quick view ${p.name}" title="Quick View">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+            <button type="button" class="card-action-btn ${isSaved ? 'is-active' : ''}" data-wishlist="${p.id}" aria-label="Save ${p.name} to wishlist" aria-pressed="${isSaved}" title="Wishlist">
+              <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+              </svg>
+            </button>
+            <button type="button" class="card-action-btn ${isCompared ? 'is-active' : ''}" data-compare="${p.id}" aria-label="Compare ${p.name}" aria-pressed="${isCompared}" title="Compare">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path>
+                <path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="product-body">
+          <div class="product-cat-label">
+            <span>${getCategoryLabel(p.category)}</span>
+            <span>${p.specTag}</span>
+          </div>
+
+          <h3 class="product-title">
+            <button type="button" data-quickview="${p.id}">${p.name}</button>
+          </h3>
+
+          <div class="card-wood-selector" role="group" aria-label="Select timber for ${p.name}">
+            <button type="button" class="wood-chip" data-card-wood="${p.id}:mahogany" aria-pressed="${wood === 'mahogany'}">
+              <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+              <span>Mahogany</span>
+            </button>
+            <button type="button" class="wood-chip" data-card-wood="${p.id}:teak" aria-pressed="${wood === 'teak'}">
+              <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+              <span>Segun Teak</span>
+            </button>
+          </div>
+
+          <div class="product-footer">
+            <div class="price-block">
+              <span class="price-main">${formatTaka(activePrice)}</span>
+              <span class="price-alt">${altLabel}: ${formatTaka(altPrice)}</span>
+            </div>
+            <button type="button" class="add-cart-btn" data-add-cart="${p.id}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path><path d="M5 12h14"></path>
+              </svg>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  /* ==========================================================================
+     Page-Specific Renderers
+     ========================================================================== */
+  function renderFeaturedGrid() {
+    const grid = $('#featuredProductGrid');
+    if (!grid) return;
+    const picks = PRODUCTS.filter((p) => p.featured).slice(0, 8);
+    grid.innerHTML = picks.map(renderProductCard).join('');
+  }
+
   function renderCategoryTabs() {
     const tablist = $('#categoryTablist');
     if (!tablist) return;
@@ -136,7 +330,11 @@
 
   function selectCategory(catId, focusTab = false) {
     state.category = catId;
-    if (catId !== 'all') state.showAllProducts = true;
+    const url = new URL(window.location.href);
+    if (catId === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', catId);
+    window.history.replaceState({}, '', url);
+
     renderCategoryTabs();
     renderCatalog();
     const activeTab = $(`#tab-${catId}`);
@@ -146,10 +344,11 @@
     }
   }
 
-  /* ==========================================================================
-     Catalog Filtering, Sorting & Card Grid
-     ========================================================================== */
-  function getFilteredProducts() {
+  function renderCatalog() {
+    const grid = $('#productGrid');
+    const countEl = $('#catalogCountText');
+    if (!grid) return;
+
     const q = state.search.trim().toLowerCase();
     let list = PRODUCTS.filter((p) => {
       if (state.category !== 'all' && p.category !== state.category) return false;
@@ -172,124 +371,23 @@
       list = [...list].sort((a, b) => a.id - b.id);
     }
 
-    return list;
-  }
-
-  function renderCatalog() {
-    const grid = $('#productGrid');
-    const countEl = $('#catalogCountText');
-    const moreWrap = $('#catalogMoreWrap');
-    const moreBtn = $('#toggleShowAllBtn');
-    if (!grid) return;
-
-    const filtered = getFilteredProducts();
-    const isFiltering = state.category !== 'all' || state.search.trim() !== '' || state.wishlistOnly;
-    const limit = (!isFiltering && !state.showAllProducts) ? 12 : filtered.length;
-    const visible = filtered.slice(0, limit);
-
     if (countEl) {
-      countEl.textContent = `Showing ${visible.length} of ${filtered.length}`;
+      countEl.textContent = `${list.length} ${list.length === 1 ? 'model' : 'models'}`;
     }
 
-    if (filtered.length === 0) {
+    if (list.length === 0) {
       grid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align:center; padding: 48px 16px; background: var(--bg-surface); border:1px solid var(--border-hairline); border-radius: var(--radius-card);">
           <p style="margin:0 0 12px; color:var(--ink-secondary);">No solid wood pieces match your current filter.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="resetCatalogFiltersBtn">Reset Filters</button>
         </div>
       `;
-      if (moreWrap) moreWrap.hidden = true;
       return;
     }
 
-    grid.innerHTML = visible.map((p) => {
-      const wood = getCardWood(p.id);
-      const activePrice = p[wood];
-      const altWood = wood === 'mahogany' ? 'teak' : 'mahogany';
-      const altPrice = p[altWood];
-      const altLabel = altWood === 'teak' ? 'Teak' : 'Mahogany';
-      const isSaved = state.wishlist.includes(p.id);
-      const isCompared = state.compare.includes(p.id);
-
-      return `
-        <article class="product-card" data-product-id="${p.id}">
-          <div class="product-media">
-            <img src="${p.image}" alt="${p.name}" loading="lazy" width="480" height="360">
-            <span class="product-serial">#${String(p.id).padStart(2, '0')}</span>
-            <div class="product-actions">
-              <button type="button" class="card-action-btn" data-quickview="${p.id}" aria-label="Quick view ${p.name}" title="Quick View">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-              <button type="button" class="card-action-btn ${isSaved ? 'is-active' : ''}" data-wishlist="${p.id}" aria-label="Save ${p.name} to wishlist" aria-pressed="${isSaved}" title="Wishlist">
-                <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-                </svg>
-              </button>
-              <button type="button" class="card-action-btn ${isCompared ? 'is-active' : ''}" data-compare="${p.id}" aria-label="Compare ${p.name}" aria-pressed="${isCompared}" title="Compare">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path>
-                  <path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="product-body">
-            <div class="product-cat-label">
-              <span>${getCategoryLabel(p.category)}</span>
-              <span>${p.specTag}</span>
-            </div>
-
-            <h3 class="product-title">
-              <button type="button" data-quickview="${p.id}">${p.name}</button>
-            </h3>
-
-            <div class="card-wood-selector" role="group" aria-label="Select timber for ${p.name}">
-              <button type="button" class="wood-chip" data-card-wood="${p.id}:mahogany" aria-pressed="${wood === 'mahogany'}">
-                <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
-                <span>Mahogany</span>
-              </button>
-              <button type="button" class="wood-chip" data-card-wood="${p.id}:teak" aria-pressed="${wood === 'teak'}">
-                <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
-                <span>Segun Teak</span>
-              </button>
-            </div>
-
-            <div class="product-footer">
-              <div class="price-block">
-                <span class="price-main">${formatTaka(activePrice)}</span>
-                <span class="price-alt">${altLabel}: ${formatTaka(altPrice)}</span>
-              </div>
-              <button type="button" class="add-cart-btn" data-add-cart="${p.id}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 5v14"></path><path d="M5 12h14"></path>
-                </svg>
-                <span>Add</span>
-              </button>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    if (moreWrap && moreBtn) {
-      if (isFiltering || filtered.length <= 12) {
-        moreWrap.hidden = true;
-      } else {
-        moreWrap.hidden = false;
-        moreBtn.textContent = state.showAllProducts
-          ? 'Show Compact Grid'
-          : `View All 40 Furniture Pieces (+${filtered.length - 12})`;
-      }
-    }
+    grid.innerHTML = list.map(renderProductCard).join('');
   }
 
-  /* ==========================================================================
-     Interactive "Shop The Room" Hotspot Detail Card
-     ========================================================================== */
   function renderHotspotCard() {
     const card = $('#hotspotCard');
     if (!card) return;
@@ -313,11 +411,11 @@
       </div>
       <div class="hotspot-price-pair">
         <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany MRP</span>
+          <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany</span>
           <span class="price-tile-value">${formatTaka(p.mahogany)}</span>
         </div>
         <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak MRP</span>
+          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak</span>
           <span class="price-tile-value">${formatTaka(p.teak)}</span>
         </div>
       </div>
@@ -329,90 +427,7 @@
   }
 
   /* ==========================================================================
-     Official Complete 40-Item MRP Price List Table
-     ========================================================================== */
-  function renderMrpCategoryOptions() {
-    const sel = $('#mrpCategoryFilter');
-    if (!sel) return;
-    sel.innerHTML = CATEGORIES.map((c) => (
-      `<option value="${c.id}" ${state.mrpCategory === c.id ? 'selected' : ''}>${c.label} (${c.count})</option>`
-    )).join('');
-  }
-
-  function renderMrpTable() {
-    const tbody = $('#mrpTableBody');
-    const countEl = $('#mrpCountText');
-    if (!tbody) return;
-
-    const q = state.mrpSearch.trim().toLowerCase();
-    const rows = PRODUCTS.filter((p) => {
-      if (state.mrpCategory !== 'all' && p.category !== state.mrpCategory) return false;
-      if (q) {
-        const hay = `${p.id} ${p.sku} ${p.name} ${p.specTag} ${p.dimensions} ${p.mahogany} ${p.teak}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (countEl) {
-      countEl.textContent = `${rows.length} ${rows.length === 1 ? 'model' : 'models'}`;
-    }
-
-    tbody.innerHTML = rows.map((p) => `
-      <tr>
-        <td class="num" style="color:var(--ink-muted);">${String(p.id).padStart(2, '0')}</td>
-        <th scope="row">
-          <div class="mrp-prod-cell">
-            <img src="${p.image}" alt="" class="mrp-thumb" loading="lazy" width="48" height="36">
-            <div>
-              <span>${p.name}</span>
-              <span class="mrp-prod-sub">${p.dimensions} · ${p.sku}</span>
-            </div>
-          </div>
-        </th>
-        <td><span class="mrp-cat-tag">${getCategoryLabel(p.category)}</span></td>
-        <td class="is-num mrp-price-mahogany">${formatTaka(p.mahogany)}</td>
-        <td class="is-num mrp-price-teak">${formatTaka(p.teak)}</td>
-        <td class="is-num">
-          <div class="mrp-row-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-quickview="${p.id}">Details</button>
-            <button type="button" class="btn btn-primary btn-sm" data-add-cart="${p.id}">+ Add</button>
-          </div>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function exportMrpCsv() {
-    const header = ['Sl.', 'SKU', 'Product Name', 'Dimensions', 'Category', 'Mahogany MRP (BDT)', 'Segun Teak MRP (BDT)'];
-    const lines = [
-      'SAKAN INDUSTRIES LIMITED,,,,,,',
-      'Official Furniture MRP Price List | All Prices in BDT,,,,,,',
-      header.join(','),
-      ...PRODUCTS.map((p) => [
-        p.id,
-        p.sku,
-        `"${p.name.replace(/"/g, '""')}"`,
-        `"${p.dimensions.replace(/"/g, '""')}"`,
-        `"${getCategoryLabel(p.category)}"`,
-        p.mahogany,
-        p.teak
-      ].join(','))
-    ];
-    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'SAKAN-Official-MRP-Price-List.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('Official MRP price sheet exported as CSV');
-  }
-
-  /* ==========================================================================
-     Quick View Native <dialog>
+     Quick View, Cart, Checkout, Compare & Live Search
      ========================================================================== */
   function openQuickView(productId) {
     const p = PRODUCTS.find((item) => item.id === Number(productId));
@@ -459,7 +474,7 @@
           </div>
 
           <p style="margin:0; font-size:var(--text-xs); color:var(--ink-muted);">
-            Segun Teak upgrade difference: <strong class="num">+${formatTaka(diff)}</strong> (official factory MRP)
+            Segun Teak upgrade difference: <strong class="num">+${formatTaka(diff)}</strong>
           </p>
 
           <div class="qty-row">
@@ -482,32 +497,40 @@
     `;
   }
 
-  /* ==========================================================================
-     Cart Management & Slide-Out Drawer (<dialog>)
-     ========================================================================== */
   function addToCart(productId, wood, qty = 1) {
     const p = PRODUCTS.find((item) => item.id === Number(productId));
     if (!p) return;
     const chosenWood = wood || getCardWood(p.id);
     const existing = state.cart.find((item) => item.id === p.id && item.wood === chosenWood);
-    if (existing) {
-      existing.qty += qty;
-    } else {
-      state.cart.push({ id: p.id, wood: chosenWood, qty });
-    }
+    if (existing) existing.qty += qty;
+    else state.cart.push({ id: p.id, wood: chosenWood, qty });
+
     saveState();
     updateHeaderBadges();
     renderCartDrawer();
     showToast(`Added ${p.name} (${getWoodLabel(chosenWood)}) to cart`);
   }
 
+  function addSuiteToCart(ids) {
+    ids.forEach((id) => {
+      const p = PRODUCTS.find((item) => item.id === Number(id));
+      if (!p) return;
+      const chosenWood = state.globalWood;
+      const existing = state.cart.find((item) => item.id === p.id && item.wood === chosenWood);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: p.id, wood: chosenWood, qty: 1 });
+    });
+    saveState();
+    updateHeaderBadges();
+    renderCartDrawer();
+    showToast(`Added ${ids.length} coordinated pieces (${getWoodLabel(state.globalWood)}) to cart`);
+  }
+
   function updateCartQty(productId, wood, delta) {
     const idx = state.cart.findIndex((i) => i.id === productId && i.wood === wood);
     if (idx === -1) return;
     state.cart[idx].qty += delta;
-    if (state.cart[idx].qty <= 0) {
-      state.cart.splice(idx, 1);
-    }
+    if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
     saveState();
     updateHeaderBadges();
     renderCartDrawer();
@@ -575,11 +598,11 @@
     const total = getCartTotal();
     footer.innerHTML = `
       <div class="cart-subtotal-row">
-        <span>Total MRP</span>
+        <span>Subtotal</span>
         <strong>${formatTaka(total)}</strong>
       </div>
       <div style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-primary" style="flex:1;" id="openCheckoutBtn">Request Order / Quote</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" id="openCheckoutBtn">Request Order</button>
         <button type="button" class="btn btn-secondary" id="clearCartBtn">Clear</button>
       </div>
     `;
@@ -609,7 +632,7 @@
       <div style="background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:var(--radius-card); padding:16px; margin-bottom:20px;">
         ${summaryRows}
         <div style="display:flex; justify-content:space-between; padding-top:12px; font-size:16px;">
-          <strong>Total Official MRP</strong>
+          <strong>Estimated Total</strong>
           <strong class="num" style="color:var(--accent);">${formatTaka(total)}</strong>
         </div>
       </div>
@@ -628,16 +651,13 @@
         </div>
         <div class="form-field form-field--full" style="display:flex; gap:10px; flex-wrap:wrap; flex-direction:row;">
           <button type="submit" class="btn btn-primary" style="flex:1;">Confirm Order Request</button>
-          <button type="button" class="btn btn-secondary" id="copyQuoteBtn">Copy Quote</button>
+          <button type="button" class="btn btn-secondary" id="copyQuoteBtn">Copy Summary</button>
         </div>
       </form>
     `;
     dlg.showModal();
   }
 
-  /* ==========================================================================
-     Wishlist & Compare Tray (<dialog>)
-     ========================================================================== */
   function toggleWishlist(productId) {
     const id = Number(productId);
     const idx = state.wishlist.indexOf(id);
@@ -650,6 +670,7 @@
     }
     saveState();
     updateHeaderBadges();
+    renderFeaturedGrid();
     renderCatalog();
     if ($('#quickViewDialog')?.open) renderQuickViewBody();
   }
@@ -667,6 +688,7 @@
       state.compare.splice(idx, 1);
     }
     saveState();
+    renderFeaturedGrid();
     renderCatalog();
     renderCompareTray();
   }
@@ -710,11 +732,11 @@
                 <h2 style="margin:4px 0 0; font-size:15px; font-weight:600;">${p.name}</h2>
               </div>
               <div class="compare-spec-row">
-                <span>Mahogany MRP</span>
+                <span>Mahogany</span>
                 <strong class="num" style="color:var(--wood-mahogany);">${formatTaka(p.mahogany)}</strong>
               </div>
               <div class="compare-spec-row">
-                <span>Segun Teak MRP</span>
+                <span>Segun Teak</span>
                 <strong class="num">${formatTaka(p.teak)}</strong>
               </div>
               <div class="compare-spec-row">
@@ -730,9 +752,6 @@
     dlg.showModal();
   }
 
-  /* ==========================================================================
-     Live Search Modal
-     ========================================================================== */
   function renderModalSearch(query) {
     const wrap = $('#modalSearchResults');
     if (!wrap) return;
@@ -755,9 +774,6 @@
     `).join('');
   }
 
-  /* ==========================================================================
-     Hero Slide Switcher
-     ========================================================================== */
   function setHeroSlide(idx) {
     state.heroSlide = idx;
     $$('.hero-slide').forEach((s, i) => s.classList.toggle('is-active', i === idx));
@@ -765,7 +781,7 @@
   }
 
   /* ==========================================================================
-     Event Delegation & Wiring
+     Event Delegation
      ========================================================================== */
   function initEvents() {
     window.addEventListener('scroll', () => {
@@ -781,6 +797,7 @@
         state.cardWoodOverrides = {};
         saveState();
         syncGlobalWoodUI();
+        renderFeaturedGrid();
         renderCatalog();
         renderHotspotCard();
         return;
@@ -790,6 +807,7 @@
       if (cardWoodBtn) {
         const [idStr, wood] = cardWoodBtn.dataset.cardWood.split(':');
         state.cardWoodOverrides[Number(idStr)] = wood;
+        renderFeaturedGrid();
         renderCatalog();
         return;
       }
@@ -797,13 +815,6 @@
       const tabBtn = target.closest('.tab-btn[data-cat]');
       if (tabBtn) {
         selectCategory(tabBtn.dataset.cat);
-        return;
-      }
-
-      const jumpCat = target.closest('[data-jump-category]');
-      if (jumpCat) {
-        selectCategory(jumpCat.dataset.jumpCategory);
-        $('#catalog')?.scrollIntoView({ behavior: 'smooth' });
         return;
       }
 
@@ -836,6 +847,13 @@
       const addCartBtn = target.closest('[data-add-cart]');
       if (addCartBtn) {
         addToCart(Number(addCartBtn.dataset.addCart));
+        return;
+      }
+
+      const addSuiteBtn = target.closest('[data-add-suite]');
+      if (addSuiteBtn) {
+        const ids = addSuiteBtn.dataset.addSuite.split(',').map(Number);
+        addSuiteToCart(ids);
         return;
       }
 
@@ -876,10 +894,10 @@
         state.category = 'all';
         state.search = '';
         state.wishlistOnly = false;
-        $('#catalogSearchInput').value = '';
+        const inp = $('#catalogSearchInput');
+        if (inp) inp.value = '';
         $('#wishlistOnlyBtn')?.setAttribute('aria-pressed', 'false');
-        renderCategoryTabs();
-        renderCatalog();
+        selectCategory('all');
         return;
       }
 
@@ -915,13 +933,58 @@
           const p = PRODUCTS.find((x) => x.id === i.id);
           return p ? `#${p.id} ${p.name} (${getWoodLabel(i.wood)}) x ${i.qty} = ${formatTaka(p[i.wood] * i.qty)}` : '';
         });
-        lines.push(`Total Official MRP: ${formatTaka(getCartTotal())}`);
-        navigator.clipboard?.writeText(`SAKAN INDUSTRIES LIMITED — Official Quotation\n${lines.join('\n')}`);
-        showToast('Quotation copied to clipboard');
+        lines.push(`Estimated Total: ${formatTaka(getCartTotal())}`);
+        navigator.clipboard?.writeText(`SAKAN INDUSTRIES LIMITED — Order Summary\n${lines.join('\n')}`);
+        showToast('Order summary copied to clipboard');
         return;
       }
-      if (target.closest('[data-close-mobile]')) {
-        $('#mobileNavDialog')?.close();
+      if (target.closest('#openCartBtn') || target.closest('#footerOpenCart')) {
+        renderCartDrawer();
+        $('#cartDrawer')?.showModal();
+        return;
+      }
+      if (target.closest('#openSearchBtn')) {
+        const inp = $('#modalSearchInput');
+        if (inp) inp.value = '';
+        renderModalSearch('');
+        $('#searchDialog')?.showModal();
+        return;
+      }
+      if (target.closest('#openMobileNavBtn')) {
+        $('#mobileNavDialog')?.showModal();
+        return;
+      }
+      if (target.closest('#wishlistFilterHeaderBtn')) {
+        if (PAGE === 'collection') {
+          state.wishlistOnly = !state.wishlistOnly;
+          $('#wishlistOnlyBtn')?.setAttribute('aria-pressed', String(state.wishlistOnly));
+          renderCatalog();
+        } else {
+          window.location.href = 'collection.html?wishlist=1';
+        }
+        return;
+      }
+      if (target.closest('#openCompareBtn')) {
+        openCompareDialog();
+        return;
+      }
+      if (target.closest('#clearCompareBtn')) {
+        state.compare = [];
+        saveState();
+        renderFeaturedGrid();
+        renderCatalog();
+        renderCompareTray();
+        return;
+      }
+      if (target.closest('#qvPrevBtn')) {
+        const nextId = state.quickViewId <= 1 ? PRODUCTS.length : state.quickViewId - 1;
+        openQuickView(nextId);
+        return;
+      }
+      if (target.closest('#qvNextBtn')) {
+        const nextId = state.quickViewId >= PRODUCTS.length ? 1 : state.quickViewId + 1;
+        openQuickView(nextId);
+        return;
       }
     });
 
@@ -939,87 +1002,32 @@
       selectCategory(tabs[next].dataset.cat, true);
     });
 
-    $('#catalogSearchInput')?.addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderCatalog();
-    });
+    const catSearch = $('#catalogSearchInput');
+    if (catSearch) {
+      catSearch.value = state.search;
+      catSearch.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderCatalog();
+      });
+    }
 
     $('#catalogSortSelect')?.addEventListener('change', (e) => {
       state.sort = e.target.value;
       renderCatalog();
     });
 
-    $('#wishlistOnlyBtn')?.addEventListener('click', (e) => {
-      state.wishlistOnly = !state.wishlistOnly;
-      e.currentTarget.setAttribute('aria-pressed', String(state.wishlistOnly));
-      renderCatalog();
-    });
-
-    $('#wishlistFilterHeaderBtn')?.addEventListener('click', () => {
-      state.wishlistOnly = true;
-      $('#wishlistOnlyBtn')?.setAttribute('aria-pressed', 'true');
-      renderCatalog();
-      $('#catalog')?.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    $('#toggleShowAllBtn')?.addEventListener('click', () => {
-      state.showAllProducts = !state.showAllProducts;
-      renderCatalog();
-    });
-
-    $('#mrpSearchInput')?.addEventListener('input', (e) => {
-      state.mrpSearch = e.target.value;
-      renderMrpTable();
-    });
-
-    $('#mrpCategoryFilter')?.addEventListener('change', (e) => {
-      state.mrpCategory = e.target.value;
-      renderMrpTable();
-    });
-
-    $('#printMrpBtn')?.addEventListener('click', () => window.print());
-    $('#footerPrintMrp')?.addEventListener('click', () => window.print());
-    $('#downloadCsvBtn')?.addEventListener('click', exportMrpCsv);
-
-    $('#openCartBtn')?.addEventListener('click', () => {
-      renderCartDrawer();
-      $('#cartDrawer')?.showModal();
-    });
-    $('#footerOpenCart')?.addEventListener('click', () => {
-      renderCartDrawer();
-      $('#cartDrawer')?.showModal();
-    });
-
-    $('#openSearchBtn')?.addEventListener('click', () => {
-      const inp = $('#modalSearchInput');
-      if (inp) inp.value = '';
-      renderModalSearch('');
-      $('#searchDialog')?.showModal();
-    });
+    const wlFilterBtn = $('#wishlistOnlyBtn');
+    if (wlFilterBtn) {
+      wlFilterBtn.setAttribute('aria-pressed', String(state.wishlistOnly));
+      wlFilterBtn.addEventListener('click', (e) => {
+        state.wishlistOnly = !state.wishlistOnly;
+        e.currentTarget.setAttribute('aria-pressed', String(state.wishlistOnly));
+        renderCatalog();
+      });
+    }
 
     $('#modalSearchInput')?.addEventListener('input', (e) => {
       renderModalSearch(e.target.value);
-    });
-
-    $('#openMobileNavBtn')?.addEventListener('click', () => {
-      $('#mobileNavDialog')?.showModal();
-    });
-
-    $('#openCompareBtn')?.addEventListener('click', openCompareDialog);
-    $('#clearCompareBtn')?.addEventListener('click', () => {
-      state.compare = [];
-      saveState();
-      renderCatalog();
-      renderCompareTray();
-    });
-
-    $('#qvPrevBtn')?.addEventListener('click', () => {
-      const nextId = state.quickViewId <= 1 ? PRODUCTS.length : state.quickViewId - 1;
-      openQuickView(nextId);
-    });
-    $('#qvNextBtn')?.addEventListener('click', () => {
-      const nextId = state.quickViewId >= PRODUCTS.length ? 1 : state.quickViewId + 1;
-      openQuickView(nextId);
     });
 
     $('#inquiryForm')?.addEventListener('submit', (e) => {
@@ -1044,14 +1052,14 @@
   /* ==========================================================================
      Initialize
      ========================================================================== */
+  injectSharedOverlays();
   installDialogFallbacks();
   initEvents();
   syncGlobalWoodUI();
+  renderFeaturedGrid();
   renderCategoryTabs();
-  renderMrpCategoryOptions();
   renderCatalog();
   renderHotspotCard();
-  renderMrpTable();
   renderCompareTray();
   updateHeaderBadges();
 })();

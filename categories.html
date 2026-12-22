@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categories — SAKAN Industries Limited</title>
+  <meta name="description" content="Explore SAKAN Industries Limited solid wood furniture across Bedroom, Living & Decor, Dining & Kitchen, Office & Study, Kids & Utility, and Solid Doors.">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
+</head>
+<body data-page="categories">
+
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <p class="topbar-note">
+        <strong>SAKAN INDUSTRIES LIMITED</strong>
+        <span aria-hidden="true">·</span>
+        <span>100% Kiln-Seasoned Mahogany &amp; Segun Teak · Handcrafted Solid Wood Furniture</span>
+      </p>
+      <div class="topbar-controls">
+        <span style="color: var(--ink-on-dark-muted);">Default Timber:</span>
+        <div class="segmented-mini" role="group" aria-label="Default timber selection">
+          <button type="button" data-global-wood="mahogany" aria-pressed="true">
+            <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+            <span>Mahogany</span>
+          </button>
+          <button type="button" data-global-wood="teak" aria-pressed="false">
+            <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+            <span>Segun Teak</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="SAKAN Industries Limited Home">
+        <img src="assets/images/sakan-logo.png" alt="SAKAN Industries Limited" class="brand-logo" width="136" height="108">
+        <span class="brand-meta">
+          <span class="brand-meta-title">SAKAN Industries</span>
+          <span class="brand-meta-sub">Solid Wood Craft</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="categories.html" class="nav-link is-active" aria-current="page">Categories</a>
+        <a href="collection.html" class="nav-link">Collection (40)</a>
+        <a href="room-view.html" class="nav-link">Shop the Room</a>
+        <a href="timber-guide.html" class="nav-link">Timber Guide</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search furniture">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="wishlistFilterHeaderBtn" aria-label="Saved wishlist items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span class="badge-count" id="wishlistBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping cart" aria-controls="cartDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge-count" id="cartBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="openMobileNavBtn" aria-label="Open menu" aria-controls="mobileNavDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Categories</span>
+        </nav>
+        <div class="page-hero-inner">
+          <div>
+            <p class="section-kicker">Shop by Space</p>
+            <h1 class="page-hero-title">Furniture Categories</h1>
+            <p class="page-hero-desc">Six dedicated architectural collections tailored for residential suites, executive workspaces, and solid timber entryways.</p>
+          </div>
+          <a href="collection.html" class="btn btn-primary">View Complete Collection (40)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="category-gallery">
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-01-king-bed.jpg" alt="Bedroom Suite Furniture" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">09 Solid Wood Models</span>
+              <h2 class="category-feature-title">Bedroom</h2>
+              <p class="category-feature-desc">Calm, structured bedroom architecture built in seasoned Mahogany and Segun Teak for restorative living.</p>
+              <ul class="category-item-list">
+                <li>King &amp; Semi-Double Beds</li>
+                <li>Storage Box Beds</li>
+                <li>2 &amp; 3-Door Almirahs</li>
+                <li>Wardrobes &amp; Dressers</li>
+                <li>Bedside Tables</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=bedroom" class="btn btn-primary btn-sm">Explore Bedroom →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-09-sofa-set.jpg" alt="Living Room & Decor Furniture" loading="lazy" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">10 Solid Wood Models</span>
+              <h2 class="category-feature-title">Living &amp; Decor</h2>
+              <p class="category-feature-desc">Statement living room suites, sculptural timber seating, display showcases, and carved lattice room dividers.</p>
+              <ul class="category-item-list">
+                <li>5-Seater Sofa Set</li>
+                <li>Center &amp; Tea Tables</li>
+                <li>Showcases &amp; TV Consoles</li>
+                <li>Divans &amp; Rocking Chairs</li>
+                <li>Indoor Swings &amp; Mirrors</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=living" class="btn btn-primary btn-sm">Explore Living →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-07-dining-6seater.jpg" alt="Dining & Kitchen Solid Wood Furniture" loading="lazy" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">06 Solid Wood Models</span>
+              <h2 class="category-feature-title">Dining &amp; Kitchen</h2>
+              <p class="category-feature-desc">Generous solid-plank dining tables, glass crockery hutches, serving trolleys, and moisture-sealed kitchen cabinetry.</p>
+              <ul class="category-item-list">
+                <li>6 &amp; 4-Seater Dining Sets</li>
+                <li>Crockery Cabinets</li>
+                <li>Dining Wagons</li>
+                <li>Kitchen Units &amp; Meatsafes</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=dining" class="btn btn-primary btn-sm">Explore Dining →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-33-conference-table.jpg" alt="Executive Office & Study Furniture" loading="lazy" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">08 Solid Wood Models</span>
+              <h2 class="category-feature-title">Office &amp; Study</h2>
+              <p class="category-feature-desc">Executive boardroom tables, director desks, enclosed glass library bookcases, and solid-frame study essentials.</p>
+              <ul class="category-item-list">
+                <li>8-Seater Conference Table</li>
+                <li>Executive &amp; Study Desks</li>
+                <li>Computer Tables</li>
+                <li>Bookcases &amp; File Cabinets</li>
+                <li>Visitor Chairs</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=office" class="btn btn-primary btn-sm">Explore Office →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-38-lobby-bench.jpg" alt="Kids & Utility Solid Wood Furniture" loading="lazy" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">05 Solid Wood Models</span>
+              <h2 class="category-feature-title">Kids &amp; Utility</h2>
+              <p class="category-feature-desc">Thoughtful solid wood pieces for growing families and refined entryways—from nursery cribs to architectural lobby benches.</p>
+              <ul class="category-item-list">
+                <li>Baby Cots &amp; Bunk Beds</li>
+                <li>Louvered Shoe Cabinets</li>
+                <li>Clothes Stands (Alna)</li>
+                <li>3-Seater Lobby Benches</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=utility" class="btn btn-primary btn-sm">Explore Utility →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="category-feature-card">
+            <div class="category-feature-media">
+              <img src="assets/images/products/prod-39-wood-door.jpg" alt="Solid Timber Entrance Doors & Frames" loading="lazy" width="600" height="450">
+            </div>
+            <div class="category-feature-body">
+              <span class="category-feature-count num">02 Architectural Units</span>
+              <h2 class="category-feature-title">Solid Doors &amp; Frames</h2>
+              <p class="category-feature-desc">Kiln-seasoned, chemically treated solid hardwood door leaves and heavy 6″ × 2.5″ door frames milled for enduring fit.</p>
+              <ul class="category-item-list">
+                <li>3.5′ × 7′ Solid Door Leaf</li>
+                <li>6″ × 2.5″ Seasoned Frame</li>
+              </ul>
+              <div class="category-feature-foot">
+                <a href="collection.html?category=doors" class="btn btn-primary btn-sm">Explore Doors →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <img src="assets/images/sakan-logo-light.png" alt="SAKAN Industries Limited" class="footer-logo" width="150" height="119" loading="lazy">
+          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun Teak residential furniture, executive boardroom suites, and architectural timber doors.</p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="collection.html">Collection (40)</a></li>
+            <li><a href="room-view.html">Shop the Room</a></li>
+            <li><a href="timber-guide.html">Timber Guide</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="collection.html?category=bedroom">Bedroom</a></li>
+            <li><a href="collection.html?category=living">Living &amp; Decor</a></li>
+            <li><a href="collection.html?category=dining">Dining &amp; Kitchen</a></li>
+            <li><a href="collection.html?category=office">Office &amp; Study</a></li>
+            <li><a href="collection.html?category=utility">Kids &amp; Utility</a></li>
+            <li><a href="collection.html?category=doors">Solid Doors</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Client Services</h3>
+          <ul class="footer-links">
+            <li><button type="button" id="footerOpenCart">View Shopping Cart</button></li>
+            <li><a href="contact.html">Showroom Consultation</a></li>
+            <li><a href="contact.html">Custom Sizing &amp; Orders</a></li>
+            <li><a href="timber-guide.html">Timber Care Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 SAKAN INDUSTRIES LIMITED · All rights reserved</span>
+        <span>Dhaka, Bangladesh · Handcrafted Solid Hardwood Furniture</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>

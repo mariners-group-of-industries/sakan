@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timber Guide — SAKAN Industries Limited</title>
+  <meta name="description" content="Explore SAKAN Industries Limited kiln-seasoned Mahogany and Segun Teak timber provenance, joinery standards, and solid wood care.">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
+</head>
+<body data-page="timber-guide">
+
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <p class="topbar-note">
+        <strong>SAKAN INDUSTRIES LIMITED</strong>
+        <span aria-hidden="true">·</span>
+        <span>100% Kiln-Seasoned Mahogany &amp; Segun Teak · Handcrafted Solid Wood Furniture</span>
+      </p>
+      <div class="topbar-controls">
+        <span style="color: var(--ink-on-dark-muted);">Default Timber:</span>
+        <div class="segmented-mini" role="group" aria-label="Default timber selection">
+          <button type="button" data-global-wood="mahogany" aria-pressed="true">
+            <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+            <span>Mahogany</span>
+          </button>
+          <button type="button" data-global-wood="teak" aria-pressed="false">
+            <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+            <span>Segun Teak</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="SAKAN Industries Limited Home">
+        <img src="assets/images/sakan-logo.png" alt="SAKAN Industries Limited" class="brand-logo" width="136" height="108">
+        <span class="brand-meta">
+          <span class="brand-meta-title">SAKAN Industries</span>
+          <span class="brand-meta-sub">Solid Wood Craft</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="categories.html" class="nav-link">Categories</a>
+        <a href="collection.html" class="nav-link">Collection (40)</a>
+        <a href="room-view.html" class="nav-link">Shop the Room</a>
+        <a href="timber-guide.html" class="nav-link is-active" aria-current="page">Timber Guide</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search furniture">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="wishlistFilterHeaderBtn" aria-label="Saved wishlist items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span class="badge-count" id="wishlistBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping cart" aria-controls="cartDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge-count" id="cartBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="openMobileNavBtn" aria-label="Open menu" aria-controls="mobileNavDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero page-hero--dark">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Timber Guide</span>
+        </nav>
+        <div class="page-hero-inner">
+          <div>
+            <p class="section-kicker">Timber Provenance &amp; Craftsmanship</p>
+            <h1 class="page-hero-title">Mahogany &amp; Segun Teak</h1>
+            <p class="page-hero-desc">Every SAKAN piece begins as carefully selected, kiln-seasoned solid hardwood—built to mature gracefully through decades of family life.</p>
+          </div>
+          <a href="collection.html" class="btn btn-primary">Explore Collection</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wood-guide-band" style="padding-top: var(--sp-12);">
+      <div class="container">
+        <div class="wood-guide-grid">
+          <article class="timber-card">
+            <div class="timber-swatch-bar timber-swatch-bar--mahogany" aria-hidden="true"></div>
+            <h3>Mahogany Wood</h3>
+            <p>Rich reddish-brown warmth with tight, straight grain—delivering dependable structural strength and refined architectural presence across all living spaces.</p>
+            <ul class="timber-specs">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>100% kiln-seasoned solid local Mahogany timber</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Deep walnut-sienna patina sealed in hand-rubbed satin lacquer</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Available across all 40 SAKAN models and architectural doors</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="timber-card">
+            <div class="timber-swatch-bar timber-swatch-bar--teak" aria-hidden="true"></div>
+            <h3>Segun Teak Wood</h3>
+            <p>Naturally oil-rich golden-amber hardwood celebrated across generations for unmatched humidity resilience, borer immunity, and luminous figured grain.</p>
+            <ul class="timber-specs">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>High-density seasoned architectural Segun Teak</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Natural timber oleoresins ensure long-term dimensional stability</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Available across all 40 SAKAN models and entrance frames</span>
+              </li>
+            </ul>
+          </article>
+
+          <div class="atelier-photo-card">
+            <img src="assets/images/scenes/craft-atelier.jpg" alt="SAKAN solid wood craftsmanship workshop" fetchpriority="high" width="800" height="600">
+            <div class="atelier-caption">
+              <div class="atelier-stats">
+                <div class="atelier-stat">
+                  <strong>40</strong>
+                  <span>Distinct Furniture Models</span>
+                </div>
+                <div class="atelier-stat">
+                  <strong>100%</strong>
+                  <span>Solid Seasoned Hardwood</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Stage Craftsmanship Process -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Workshop Discipline</p>
+            <h2 class="section-title">Four Stages From Timber to Home</h2>
+          </div>
+        </div>
+
+        <div class="process-grid">
+          <article class="process-card">
+            <span class="process-step-num">01</span>
+            <h3>Kiln Seasoning &amp; Treatment</h3>
+            <p>Raw Mahogany and Segun logs are milled, treated against borers, and kiln-dried to balanced moisture levels suited to South Asian humidity.</p>
+          </article>
+
+          <article class="process-card">
+            <span class="process-step-num">02</span>
+            <h3>Mortise &amp; Tenon Joinery</h3>
+            <p>Load-bearing frames—from king beds to 8-seat boardroom tables—use precision timber joinery reinforced for silent, sway-free strength.</p>
+          </article>
+
+          <article class="process-card">
+            <span class="process-step-num">03</span>
+            <h3>Multi-Coat Satin Finish</h3>
+            <p>Surfaces are progressively hand-sanded and sealed in smooth architectural lacquer that highlights natural wood grain without artificial glare.</p>
+          </article>
+
+          <article class="process-card">
+            <span class="process-step-num">04</span>
+            <h3>Inspection &amp; Installation</h3>
+            <p>Each piece passes grain-matching and hardware checks before protected transport and skilled assembly in your home or office.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solid Wood Care Recommendations -->
+    <section class="section section--subtle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Preserving Heirloom Wood</p>
+            <h2 class="section-title">Care &amp; Longevity Standards</h2>
+          </div>
+          <a href="contact.html" class="btn btn-secondary">Ask a Timber Specialist</a>
+        </div>
+
+        <div class="pillars-grid" style="padding-block: 0;">
+          <div class="process-card">
+            <h3>Soft Dry Dusting</h3>
+            <p>Wipe surfaces regularly along the natural grain using a clean microfiber cloth; avoid harsh ammonia or abrasive sprays.</p>
+          </div>
+          <div class="process-card">
+            <h3>Balanced Sunlight</h3>
+            <p>Position prized Segun and Mahogany pieces away from prolonged direct afternoon glare to keep their patina rich and even.</p>
+          </div>
+          <div class="process-card">
+            <h3>Coasters &amp; Heat Pads</h3>
+            <p>Use woven coasters or trivets beneath hot serveware and chilled glassware to protect the hand-rubbed lacquer finish.</p>
+          </div>
+          <div class="process-card">
+            <h3>Periodic Conditioning</h3>
+            <p>Re-buff high-touch surfaces annually with a light neutral furniture wax to nourish the sheen and deepen the grain tone.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <img src="assets/images/sakan-logo-light.png" alt="SAKAN Industries Limited" class="footer-logo" width="150" height="119" loading="lazy">
+          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun Teak residential furniture, executive boardroom suites, and architectural timber doors.</p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="collection.html">Collection (40)</a></li>
+            <li><a href="room-view.html">Shop the Room</a></li>
+            <li><a href="timber-guide.html">Timber Guide</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="collection.html?category=bedroom">Bedroom</a></li>
+            <li><a href="collection.html?category=living">Living &amp; Decor</a></li>
+            <li><a href="collection.html?category=dining">Dining &amp; Kitchen</a></li>
+            <li><a href="collection.html?category=office">Office &amp; Study</a></li>
+            <li><a href="collection.html?category=utility">Kids &amp; Utility</a></li>
+            <li><a href="collection.html?category=doors">Solid Doors</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Client Services</h3>
+          <ul class="footer-links">
+            <li><button type="button" id="footerOpenCart">View Shopping Cart</button></li>
+            <li><a href="contact.html">Showroom Consultation</a></li>
+            <li><a href="contact.html">Custom Sizing &amp; Orders</a></li>
+            <li><a href="timber-guide.html">Timber Care Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 SAKAN INDUSTRIES LIMITED · All rights reserved</span>
+        <span>Dhaka, Bangladesh · Handcrafted Solid Hardwood Furniture</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>
