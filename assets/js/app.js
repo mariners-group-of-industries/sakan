@@ -15,6 +15,9 @@
   const params = new URLSearchParams(window.location.search);
   const initialCat = params.get('category');
   const validCat = CATEGORIES.some((c) => c.id === initialCat) ? initialCat : 'all';
+  const initialProductId = Number(params.get('id')) || 1;
+  const initialPdpWood = params.get('wood') === 'teak' ? 'teak'
+    : (params.get('wood') === 'mahogany' ? 'mahogany' : (localStorage.getItem('sakan_wood') || 'mahogany'));
 
   const state = {
     globalWood: localStorage.getItem('sakan_wood') || 'mahogany',
@@ -24,6 +27,8 @@
     sort: 'serial',
     wishlistOnly: params.get('wishlist') === '1',
     activeHotspotId: 9,
+    pdpId: PRODUCTS.some((p) => p.id === initialProductId) ? initialProductId : 1,
+    pdpWood: initialPdpWood,
     quickViewId: 1,
     quickViewWood: 'mahogany',
     heroSlide: 0,
@@ -228,10 +233,14 @@
     const isSaved = state.wishlist.includes(p.id);
     const isCompared = state.compare.includes(p.id);
 
+    const detailUrl = `product.html?id=${p.id}&wood=${wood}`;
+
     return `
       <article class="product-card" data-product-id="${p.id}">
         <div class="product-media">
-          <img src="${p.image}" alt="${p.name}" loading="lazy" width="480" height="360">
+          <a href="${detailUrl}" class="product-media-link" aria-label="View details for ${p.name}">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" width="480" height="360">
+          </a>
           <span class="product-serial">#${String(p.id).padStart(2, '0')}</span>
           <div class="product-actions">
             <button type="button" class="card-action-btn" data-quickview="${p.id}" aria-label="Quick view ${p.name}" title="Quick View">
@@ -261,7 +270,7 @@
           </div>
 
           <h3 class="product-title">
-            <button type="button" data-quickview="${p.id}">${p.name}</button>
+            <a href="${detailUrl}">${p.name}</a>
           </h3>
 
           <div class="card-wood-selector" role="group" aria-label="Select timber for ${p.name}">
@@ -421,9 +430,195 @@
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" style="flex:1;" data-add-cart="${p.id}">Add to Cart (${getWoodLabel(state.globalWood)})</button>
-        <button type="button" class="btn btn-secondary" data-quickview="${p.id}">Details</button>
+        <a href="product.html?id=${p.id}&wood=${state.globalWood}" class="btn btn-secondary">View Details</a>
       </div>
     `;
+  }
+
+  /* ==========================================================================
+     Dedicated Product Details Page Renderer (product.html)
+     ========================================================================== */
+  function renderProductDetailPage() {
+    const root = $('#pdpRoot');
+    if (!root) return;
+    const p = PRODUCTS.find((item) => item.id === state.pdpId) || PRODUCTS[0];
+    if (!p) return;
+
+    document.title = `${p.name} — SAKAN Industries Limited`;
+
+    const crumb = $('#pdpBreadcrumb');
+    if (crumb) {
+      crumb.innerHTML = `
+        <a href="index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="collection.html">Collection</a>
+        <span aria-hidden="true">/</span>
+        <a href="collection.html?category=${p.category}">${getCategoryLabel(p.category)}</a>
+        <span aria-hidden="true">/</span>
+        <span>${p.name}</span>
+      `;
+    }
+
+    const prevId = p.id <= 1 ? PRODUCTS.length : p.id - 1;
+    const nextId = p.id >= PRODUCTS.length ? 1 : p.id + 1;
+    const prevProd = PRODUCTS.find((x) => x.id === prevId);
+    const nextProd = PRODUCTS.find((x) => x.id === nextId);
+    const pager = $('#pdpPager');
+    if (pager && prevProd && nextProd) {
+      pager.innerHTML = `
+        <a href="product.html?id=${prevProd.id}&wood=${state.pdpWood}" aria-label="Previous model: ${prevProd.name}">← #${String(prevProd.id).padStart(2, '0')}</a>
+        <a href="product.html?id=${nextProd.id}&wood=${state.pdpWood}" aria-label="Next model: ${nextProd.name}">#${String(nextProd.id).padStart(2, '0')} →</a>
+      `;
+    }
+
+    const activePrice = p[state.pdpWood];
+    const diff = p.teak - p.mahogany;
+    const isSaved = state.wishlist.includes(p.id);
+    const isCompared = state.compare.includes(p.id);
+
+    root.innerHTML = `
+      <div class="pdp-gallery-col">
+        <div class="pdp-stage">
+          <img src="${p.image}" alt="${p.name}" fetchpriority="high" width="960" height="720">
+          <span class="pdp-finish-badge">
+            <span class="wood-dot wood-dot--${state.pdpWood}" aria-hidden="true"></span>
+            <span>Selected Finish: ${getWoodLabel(state.pdpWood)}</span>
+          </span>
+          <button type="button" class="pdp-zoom-btn" id="pdpZoomBtn" aria-label="Enlarge photograph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+              <line x1="11" x2="11" y1="8" y2="14"></line>
+              <line x1="8" x2="14" y1="11" y2="11"></line>
+            </svg>
+            <span>Enlarge View</span>
+          </button>
+        </div>
+
+        <div class="pdp-craft-strip">
+          <div class="pdp-craft-pill">
+            <strong>100% Solid Hardwood</strong>
+            <span>Kiln-seasoned timber with zero veneer core</span>
+          </div>
+          <div class="pdp-craft-pill">
+            <strong>Mortise &amp; Tenon</strong>
+            <span>Precision architectural timber joinery</span>
+          </div>
+          <div class="pdp-craft-pill">
+            <strong>Satin Lacquer Seal</strong>
+            <span>Hand-rubbed finish highlighting natural grain</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pdp-info-col">
+        <div class="quickview-meta">
+          <span class="mrp-cat-tag">${getCategoryLabel(p.category)}</span>
+          <span class="num">${p.sku} · Model #${String(p.id).padStart(2, '0')}</span>
+          <span>· ${p.dimensions}</span>
+        </div>
+
+        <h1 class="pdp-title">${p.name}</h1>
+        <p class="pdp-desc">${p.description}</p>
+
+        <div class="pdp-price-header">
+          <span class="pdp-price-main">${formatTaka(activePrice)}</span>
+          <span class="pdp-price-note">${getWoodLabel(state.pdpWood)} · Factory Direct</span>
+        </div>
+
+        <p class="pdp-timber-label">Select Solid Timber</p>
+        <div class="pdp-timber-grid" role="group" aria-label="Choose solid timber for ${p.name}">
+          <button type="button" class="pdp-timber-card" data-pdp-wood="mahogany" aria-pressed="${state.pdpWood === 'mahogany'}">
+            <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany Wood</span>
+            <span class="qv-wood-price">${formatTaka(p.mahogany)}</span>
+            <span class="pdp-timber-sub">Warm walnut-sienna grain</span>
+          </button>
+          <button type="button" class="pdp-timber-card" data-pdp-wood="teak" aria-pressed="${state.pdpWood === 'teak'}">
+            <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak Wood</span>
+            <span class="qv-wood-price">${formatTaka(p.teak)}</span>
+            <span class="pdp-timber-sub">Oil-rich golden teak (+${formatTaka(diff)})</span>
+          </button>
+        </div>
+
+        <div class="pdp-actions-row">
+          <div class="qty-stepper">
+            <button type="button" id="pdpQtyMinus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="pdpQtyInput" value="1" min="1" max="50" aria-label="Quantity">
+            <button type="button" id="pdpQtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-primary" style="flex:1;" id="pdpAddCartBtn">
+            Add to Cart · <span class="num">${formatTaka(activePrice)}</span>
+          </button>
+        </div>
+
+        <div class="pdp-secondary-row">
+          <a href="contact.html?model=${encodeURIComponent(p.sku + ' — ' + p.name)}" class="btn btn-secondary" style="flex:1;">Request Custom Size</a>
+          <button type="button" class="icon-btn" data-wishlist="${p.id}" aria-label="Save to wishlist" aria-pressed="${isSaved}" style="border:1px solid var(--border-medium);" title="Save to Wishlist">
+            <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn ${isCompared ? 'is-active' : ''}" data-compare="${p.id}" aria-label="Compare model" aria-pressed="${isCompared}" style="border:1px solid var(--border-medium);" title="Compare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path>
+              <path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pdp-accordions">
+          <details class="pdp-acc" open>
+            <summary>
+              <span>Dimensions &amp; Specifications</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="pdp-acc-body">
+              <dl class="pdp-spec-list">
+                <div><dt>Model Code</dt><dd class="num">${p.sku}</dd></div>
+                <div><dt>Collection</dt><dd>${getCategoryLabel(p.category)}</dd></div>
+                <div><dt>Dimensions</dt><dd>${p.dimensions}</dd></div>
+                <div><dt>Specification</dt><dd>${p.specTag}</dd></div>
+                <div><dt>Mahogany Option</dt><dd class="num">${formatTaka(p.mahogany)}</dd></div>
+                <div><dt>Segun Teak Option</dt><dd class="num">${formatTaka(p.teak)}</dd></div>
+              </dl>
+            </div>
+          </details>
+
+          <details class="pdp-acc">
+            <summary>
+              <span>Timber Provenance &amp; Joinery</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="pdp-acc-body">
+              Crafted from 100% kiln-seasoned solid hardwood treated against borers and seasonal humidity shifts. All structural joints use mortise-and-tenon carpentry finished in multi-coat architectural satin lacquer.
+            </div>
+          </details>
+
+          <details class="pdp-acc">
+            <summary>
+              <span>Delivery, Installation &amp; Care</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="pdp-acc-body">
+              Delivered nationwide in protective crating with white-glove assembly by SAKAN technicians. Wipe gently along the natural wood grain with a soft dry microfiber cloth and use coasters beneath hot or chilled serveware.
+            </div>
+          </details>
+        </div>
+      </div>
+    `;
+
+    // Related Products Grid
+    const relTitle = $('#pdpRelatedTitle');
+    const relGrid = $('#pdpRelatedGrid');
+    if (relTitle) relTitle.textContent = `More in ${getCategoryLabel(p.category)}`;
+    if (relGrid) {
+      let related = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id);
+      if (related.length < 4) {
+        const extras = PRODUCTS.filter((x) => x.category !== p.category && x.featured);
+        related = related.concat(extras);
+      }
+      relGrid.innerHTML = related.slice(0, 4).map(renderProductCard).join('');
+    }
   }
 
   /* ==========================================================================
@@ -672,6 +867,7 @@
     updateHeaderBadges();
     renderFeaturedGrid();
     renderCatalog();
+    renderProductDetailPage();
     if ($('#quickViewDialog')?.open) renderQuickViewBody();
   }
 
@@ -690,6 +886,7 @@
     saveState();
     renderFeaturedGrid();
     renderCatalog();
+    renderProductDetailPage();
     renderCompareTray();
   }
 
@@ -762,7 +959,7 @@
     ).slice(0, 8);
 
     wrap.innerHTML = matches.map((p) => `
-      <button type="button" class="search-result-item" data-search-pick="${p.id}">
+      <a href="product.html?id=${p.id}&wood=${state.globalWood}" class="search-result-item">
         <img src="${p.image}" alt="" width="60" height="46">
         <div style="min-width:0; flex:1;">
           <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
@@ -770,14 +967,30 @@
             Mahogany: ${formatTaka(p.mahogany)} · Teak: ${formatTaka(p.teak)}
           </div>
         </div>
-      </button>
+      </a>
     `).join('');
   }
 
   function setHeroSlide(idx) {
-    state.heroSlide = idx;
-    $$('.hero-slide').forEach((s, i) => s.classList.toggle('is-active', i === idx));
-    $$('.hero-slide-btn').forEach((b, i) => b.setAttribute('aria-current', String(i === idx)));
+    const slides = $$('.hero-slide');
+    if (!slides.length) return;
+    state.heroSlide = idx % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === state.heroSlide));
+  }
+
+  function startHeroAutoplay() {
+    const slides = $$('.hero-slide');
+    if (slides.length < 2) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer = setInterval(() => setHeroSlide(state.heroSlide + 1), 2000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearInterval(timer);
+      } else {
+        clearInterval(timer);
+        timer = setInterval(() => setHeroSlide(state.heroSlide + 1), 2000);
+      }
+    });
   }
 
   /* ==========================================================================
@@ -795,11 +1008,49 @@
       if (woodBtn) {
         state.globalWood = woodBtn.dataset.globalWood;
         state.cardWoodOverrides = {};
+        state.pdpWood = state.globalWood;
         saveState();
         syncGlobalWoodUI();
         renderFeaturedGrid();
         renderCatalog();
         renderHotspotCard();
+        renderProductDetailPage();
+        return;
+      }
+
+      const pdpWoodBtn = target.closest('[data-pdp-wood]');
+      if (pdpWoodBtn) {
+        state.pdpWood = pdpWoodBtn.dataset.pdpWood;
+        renderProductDetailPage();
+        return;
+      }
+
+      if (target.closest('#pdpQtyMinus')) {
+        const inp = $('#pdpQtyInput');
+        if (inp) inp.value = String(Math.max(1, Number(inp.value) - 1));
+        return;
+      }
+      if (target.closest('#pdpQtyPlus')) {
+        const inp = $('#pdpQtyInput');
+        if (inp) inp.value = String(Math.min(50, Number(inp.value) + 1));
+        return;
+      }
+      if (target.closest('#pdpAddCartBtn')) {
+        const qty = Math.max(1, Number($('#pdpQtyInput')?.value || 1));
+        addToCart(state.pdpId, state.pdpWood, qty);
+        return;
+      }
+      if (target.closest('#pdpZoomBtn')) {
+        const p = PRODUCTS.find((item) => item.id === state.pdpId);
+        const lb = $('#pdpLightbox');
+        const lbImg = $('#pdpLightboxImg');
+        const lbTitle = $('#pdpLightboxTitle');
+        if (p && lb && lbImg && lbTitle) {
+          lbImg.src = p.image;
+          lbImg.alt = p.name;
+          lbTitle.textContent = p.name;
+          lb.showModal();
+        }
         return;
       }
 
@@ -809,6 +1060,7 @@
         state.cardWoodOverrides[Number(idStr)] = wood;
         renderFeaturedGrid();
         renderCatalog();
+        renderProductDetailPage();
         return;
       }
 
@@ -1060,6 +1312,15 @@
   renderCategoryTabs();
   renderCatalog();
   renderHotspotCard();
+  renderProductDetailPage();
   renderCompareTray();
   updateHeaderBadges();
+  startHeroAutoplay();
+
+  // Pre-fill model on contact.html if navigated from a product page
+  const prefillModel = params.get('model');
+  const inqMessage = $('#inqMessage');
+  if (prefillModel && inqMessage && !inqMessage.value) {
+    inqMessage.value = `Custom size / consultation inquiry for: ${prefillModel}\n`;
+  }
 })();
