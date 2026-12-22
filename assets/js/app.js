@@ -40,6 +40,16 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  const OFFER_DISCOUNT_RATE = 0.20;
+
+  function getRegularPrice(offerPrice) {
+    return Math.round(offerPrice / (1 - OFFER_DISCOUNT_RATE));
+  }
+
+  function getSavingsAmount(offerPrice) {
+    return Math.max(0, getRegularPrice(offerPrice) - offerPrice);
+  }
+
   function formatTaka(amount) {
     const hasFraction = Math.round(amount * 100) % 100 !== 0;
     const formatted = amount.toLocaleString('en-IN', {
@@ -227,6 +237,7 @@
   function renderProductCard(p) {
     const wood = getCardWood(p.id);
     const activePrice = p[wood];
+    const regularPrice = getRegularPrice(activePrice);
     const altWood = wood === 'mahogany' ? 'teak' : 'mahogany';
     const altPrice = p[altWood];
     const altLabel = altWood === 'teak' ? 'Teak' : 'Mahogany';
@@ -286,6 +297,10 @@
 
           <div class="product-footer">
             <div class="price-block">
+              <div class="price-row-inline">
+                <span class="price-regular">${formatTaka(regularPrice)}</span>
+                <span class="offer-pill">20% OFF</span>
+              </div>
               <span class="price-main">${formatTaka(activePrice)}</span>
               <span class="price-alt">${altLabel}: ${formatTaka(altPrice)}</span>
             </div>
@@ -420,12 +435,14 @@
       </div>
       <div class="hotspot-price-pair">
         <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany</span>
-          <span class="price-tile-value">${formatTaka(p.mahogany)}</span>
+          <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany <span class="offer-pill">20% OFF</span></span>
+          <span class="price-regular">${formatTaka(getRegularPrice(p.mahogany))}</span>
+          <span class="price-tile-value" style="display:block;">${formatTaka(p.mahogany)}</span>
         </div>
         <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak</span>
-          <span class="price-tile-value">${formatTaka(p.teak)}</span>
+          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak <span class="offer-pill">20% OFF</span></span>
+          <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
+          <span class="price-tile-value" style="display:block;">${formatTaka(p.teak)}</span>
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -472,6 +489,8 @@
     }
 
     const activePrice = p[state.pdpWood];
+    const regularPrice = getRegularPrice(activePrice);
+    const savings = getSavingsAmount(activePrice);
     const diff = p.teak - p.mahogany;
     const isSaved = state.wishlist.includes(p.id);
     const isCompared = state.compare.includes(p.id);
@@ -522,19 +541,30 @@
         <p class="pdp-desc">${p.description}</p>
 
         <div class="pdp-price-header">
-          <span class="pdp-price-main">${formatTaka(activePrice)}</span>
-          <span class="pdp-price-note">${getWoodLabel(state.pdpWood)} · Factory Direct</span>
+          <div class="pdp-price-stack">
+            <div class="pdp-price-was">
+              <span class="price-regular">${formatTaka(regularPrice)}</span>
+              <span class="offer-pill">20% OFF</span>
+            </div>
+            <span class="pdp-price-main">${formatTaka(activePrice)}</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="pdp-savings-text" style="display:block;">You save ${formatTaka(savings)}</span>
+            <span class="pdp-price-note">${getWoodLabel(state.pdpWood)} · Factory Direct</span>
+          </div>
         </div>
 
         <p class="pdp-timber-label">Select Solid Timber</p>
         <div class="pdp-timber-grid" role="group" aria-label="Choose solid timber for ${p.name}">
           <button type="button" class="pdp-timber-card" data-pdp-wood="mahogany" aria-pressed="${state.pdpWood === 'mahogany'}">
             <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany Wood</span>
+            <span class="price-regular">${formatTaka(getRegularPrice(p.mahogany))}</span>
             <span class="qv-wood-price">${formatTaka(p.mahogany)}</span>
             <span class="pdp-timber-sub">Warm walnut-sienna grain</span>
           </button>
           <button type="button" class="pdp-timber-card" data-pdp-wood="teak" aria-pressed="${state.pdpWood === 'teak'}">
             <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak Wood</span>
+            <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
             <span class="qv-wood-price">${formatTaka(p.teak)}</span>
             <span class="pdp-timber-sub">Oil-rich golden teak (+${formatTaka(diff)})</span>
           </button>
@@ -659,11 +689,13 @@
 
           <div class="quickview-wood-options" role="group" aria-label="Choose solid wood">
             <button type="button" class="qv-wood-btn" data-qv-wood="mahogany" aria-pressed="${state.quickViewWood === 'mahogany'}">
-              <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany Wood</span>
+              <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany <span class="offer-pill">20% OFF</span></span>
+              <span class="price-regular">${formatTaka(getRegularPrice(p.mahogany))}</span>
               <span class="qv-wood-price">${formatTaka(p.mahogany)}</span>
             </button>
             <button type="button" class="qv-wood-btn" data-qv-wood="teak" aria-pressed="${state.quickViewWood === 'teak'}">
-              <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak Wood</span>
+              <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak <span class="offer-pill">20% OFF</span></span>
+              <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
               <span class="qv-wood-price">${formatTaka(p.teak)}</span>
             </button>
           </div>
@@ -738,6 +770,13 @@
     }, 0);
   }
 
+  function getCartRegularTotal() {
+    return state.cart.reduce((sum, item) => {
+      const p = PRODUCTS.find((x) => x.id === item.id);
+      return sum + (p ? getRegularPrice(p[item.wood]) * item.qty : 0);
+    }, 0);
+  }
+
   function updateHeaderBadges() {
     const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
     const cartBadge = $('#cartBadge');
@@ -791,9 +830,21 @@
     }).join('');
 
     const total = getCartTotal();
+    const regularTotal = getCartRegularTotal();
+    const savingsTotal = Math.max(0, regularTotal - total);
     footer.innerHTML = `
+      <div class="cart-summary-lines">
+        <div class="cart-summary-line">
+          <span>Regular Total</span>
+          <span class="price-regular">${formatTaka(regularTotal)}</span>
+        </div>
+        <div class="cart-summary-line cart-summary-line--savings">
+          <span>20% Offer Savings</span>
+          <span class="num">−${formatTaka(savingsTotal)}</span>
+        </div>
+      </div>
       <div class="cart-subtotal-row">
-        <span>Subtotal</span>
+        <span>Total Payable</span>
         <strong>${formatTaka(total)}</strong>
       </div>
       <div style="display:flex; gap:10px;">
@@ -812,13 +863,18 @@
     if (!body || !dlg) return;
 
     const total = getCartTotal();
+    const regularTotal = getCartRegularTotal();
+    const savingsTotal = Math.max(0, regularTotal - total);
     const summaryRows = state.cart.map((item) => {
       const p = PRODUCTS.find((x) => x.id === item.id);
       if (!p) return '';
       return `
         <div style="display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--border-hairline); font-size:13px;">
           <span>${p.name} <span style="color:var(--ink-muted);">(${getWoodLabel(item.wood)} × ${item.qty})</span></span>
-          <strong class="num">${formatTaka(p[item.wood] * item.qty)}</strong>
+          <span>
+            <span class="price-regular" style="margin-right:6px;">${formatTaka(getRegularPrice(p[item.wood]) * item.qty)}</span>
+            <strong class="num">${formatTaka(p[item.wood] * item.qty)}</strong>
+          </span>
         </div>
       `;
     }).join('');
@@ -826,8 +882,12 @@
     body.innerHTML = `
       <div style="background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:var(--radius-card); padding:16px; margin-bottom:20px;">
         ${summaryRows}
-        <div style="display:flex; justify-content:space-between; padding-top:12px; font-size:16px;">
-          <strong>Estimated Total</strong>
+        <div style="display:flex; justify-content:space-between; padding-top:10px; font-size:13px; color:var(--status-success); font-weight:500;">
+          <span>20% Offer Savings</span>
+          <span class="num">−${formatTaka(savingsTotal)}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding-top:8px; font-size:16px;">
+          <strong>Total Payable</strong>
           <strong class="num" style="color:var(--accent);">${formatTaka(total)}</strong>
         </div>
       </div>
