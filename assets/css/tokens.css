@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SAKAN INDUSTRIES LIMITED — Design Tokens
+   Derived from the carved solid-wood SAKAN emblem:
+   Warm travertine stone, seasoned Burmese-grade teak, and rich mahogany.
+   ========================================================================== */
+
+:root {
+  /* Warm Stone Neutral Ramp */
+  --bg-canvas: #FAF7F2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EEE7;
+  --bg-elevated: #EAE2D6;
+  --bg-espresso: #1D1510;
+  --bg-espresso-raised: #291E18;
+
+  /* Text Roles (AA/AAA contrast) */
+  --ink-primary: #1F1612;
+  --ink-secondary: #5B4C43;
+  --ink-muted: #85756B;
+  --ink-on-dark: #F7F2EB;
+  --ink-on-dark-muted: #B9AA9D;
+
+  /* Brand Accent (from SAKAN carved wood mark) */
+  --accent: #7C3A13;
+  --accent-hover: #5E2B0D;
+  --accent-soft: #F4E9DF;
+  --accent-border: rgba(124, 58, 19, 0.24);
+
+  /* Timber Material Swatches */
+  --wood-mahogany: #6E2F16;
+  --wood-mahogany-ring: rgba(110, 47, 22, 0.25);
+  --wood-teak: #B47435;
+  --wood-teak-ring: rgba(180, 116, 53, 0.28);
+
+  /* Semantic */
+  --status-success: #2F6649;
+  --status-success-bg: #EAF3EE;
+  --status-error: #9B2C2C;
+  --status-gold: #B07D32;
+
+  /* Hairlines & Elevation */
+  --border-hairline: rgba(31, 22, 18, 0.09);
+  --border-medium: rgba(31, 22, 18, 0.16);
+  --border-dark-hairline: rgba(247, 242, 235, 0.12);
+  --shadow-sm: 0 2px 8px rgba(31, 22, 18, 0.05);
+  --shadow-md: 0 10px 28px rgba(31, 22, 18, 0.08);
+  --shadow-lg: 0 24px 56px rgba(31, 22, 18, 0.14);
+
+  /* Luxury Architectural Editorial Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-num: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Refined Editorial Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 0.96875rem; /* 15.5px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 1.95rem;     /* 31px */
+  --text-3xl: clamp(2.15rem, 3.5vw, 3.1rem);
+  --text-hero: clamp(2.75rem, 5vw, 4.45rem);
+
+  /* 4px Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* Nested Radii */
+  --radius-sm: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 1360px;
+  --header-height: 76px;
+  --topbar-height: 40px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+}
