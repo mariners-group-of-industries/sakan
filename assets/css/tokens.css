@@ -26,7 +26,7 @@
   --accent-soft: #F4E9DF;
   --accent-border: rgba(124, 58, 19, 0.24);
 
-  /* Timber Material Swatches */
+  /* Wood Material Swatches */
   --wood-mahogany: #6E2F16;
   --wood-mahogany-ring: rgba(110, 47, 22, 0.25);
   --wood-teak: #B47435;
@@ -47,9 +47,10 @@
   --shadow-lg: 0 24px 56px rgba(31, 22, 18, 0.14);
 
   /* Luxury Architectural Editorial Typography */
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-num: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Arimo', Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-display); /* Compatibility with existing page styles. */
+  --font-num: var(--font-sans);
 
   /* Refined Editorial Scale */
   --text-xs: 0.75rem;      /* 12px */
@@ -77,13 +78,13 @@
 
   /* Nested Radii */
   --radius-sm: 6px;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-panel: 18px;
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --radius-panel: 8px;
   --radius-pill: 999px;
 
   /* Layout */
-  --container-max: 1360px;
+  --container-max: 1440px;
   --header-height: 76px;
   --topbar-height: 40px;
 

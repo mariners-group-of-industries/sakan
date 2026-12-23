@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SAKAN Industries Limited — Heirloom Solid Wood Furniture</title>
-  <meta name="description" content="SAKAN Industries Limited — Handcrafted solid Mahogany and Segun Teak residential furniture, executive suites, and seasoned timber doors.">
+  <meta name="description" content="SAKAN Industries Limited — Handcrafted solid Mahogany and Segun residential furniture, executive suites, and seasoned wood doors.">
   <link rel="icon" href="favicon.ico?v=2" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=2">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192x192.png?v=2">
@@ -12,10 +12,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=6">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/catalog.css">
+  <link rel="stylesheet" href="assets/css/home.css?v=12">
 </head>
 <body data-page="home">
 
@@ -25,18 +27,18 @@
       <p class="topbar-note">
         <strong>SAKAN INDUSTRIES LIMITED</strong>
         <span aria-hidden="true">·</span>
-        <span>100% Kiln-Seasoned Mahogany &amp; Segun Teak · Handcrafted Solid Wood Furniture</span>
+        <span>100% Kiln-Seasoned Mahogany &amp; Segun · Handcrafted Solid Wood Furniture</span>
       </p>
       <div class="topbar-controls">
-        <span style="color: var(--ink-on-dark-muted);">Default Timber:</span>
-        <div class="segmented-mini" role="group" aria-label="Default timber selection">
+        <span style="color: var(--ink-on-dark-muted);">Default Wood:</span>
+        <div class="segmented-mini" role="group" aria-label="Default wood selection">
           <button type="button" data-global-wood="mahogany" aria-pressed="true">
             <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
             <span>Mahogany</span>
           </button>
           <button type="button" data-global-wood="teak" aria-pressed="false">
             <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
-            <span>Segun Teak</span>
+            <span>Segun</span>
           </button>
         </div>
       </div>
@@ -59,7 +61,7 @@
         <a href="categories.html" class="nav-link">Categories</a>
         <a href="collection.html" class="nav-link">Collection (40)</a>
         <a href="room-view.html" class="nav-link">Shop the Room</a>
-        <a href="timber-guide.html" class="nav-link">Timber Guide</a>
+        <a href="timber-guide.html" class="nav-link">Wood Guide</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
 
@@ -99,12 +101,12 @@
   </header>
 
   <main>
-    <!-- Ultra-Clean Editorial Hero Scene (Auto-rotating 2s background) -->
-    <section class="hero" aria-label="Featured solid wood interiors">
+    <!-- Solid wood collection: cinematic, user-controlled room scenes -->
+    <section class="hero" aria-label="Featured solid wood interiors" aria-roledescription="carousel">
       <div class="hero-stage">
         <div class="hero-slides" aria-hidden="true">
           <div class="hero-slide is-active" data-slide="0">
-            <img src="assets/images/scenes/hero-bedroom.jpg" alt="SAKAN solid Burmese teak king bed in a sunlit architectural bedroom" fetchpriority="high" width="1600" height="900">
+            <img src="assets/images/scenes/hero-bedroom.jpg" alt="SAKAN solid Burmese Segun king bed in a sunlit architectural bedroom" fetchpriority="high" width="1600" height="900">
           </div>
           <div class="hero-slide" data-slide="1">
             <img src="assets/images/scenes/hotspot-living.jpg" alt="SAKAN luxury solid wood living room collection" width="1600" height="900">
@@ -117,11 +119,19 @@
 
         <div class="container hero-content-wrap">
           <div class="hero-copy">
-            <h1 class="hero-title">Heirloom Solid Wood Craft for Generations</h1>
+            <h1 class="hero-title">Crafted for life.<br><span>Cherished for generations.</span></h1>
             <div class="hero-cta-row">
-              <a href="collection.html" class="btn btn-primary">Explore Collection</a>
+              <a href="collection.html" class="btn btn-primary">Explore Collection <span aria-hidden="true">↗</span></a>
               <a href="room-view.html" class="btn btn-secondary">Shop the Room</a>
             </div>
+          </div>
+        </div>
+        <div class="container hero-bottom">
+          <a class="hero-scroll-cue" href="#curated-collections"><span aria-hidden="true">↓</span> Scroll to discover</a>
+          <div class="hero-scene-picker" role="group" aria-label="Choose a featured room">
+            <button class="hero-slide-btn" type="button" data-hero-target="0" aria-current="true"><span class="num">01</span> Bedroom</button>
+            <button class="hero-slide-btn" type="button" data-hero-target="1" aria-current="false"><span class="num">02</span> Living</button>
+            <button class="hero-slide-btn" type="button" data-hero-target="2" aria-current="false"><span class="num">03</span> Dining</button>
           </div>
         </div>
       </div>
@@ -140,8 +150,8 @@
               </svg>
             </div>
             <div class="pillar-text">
-              <h3>100% Seasoned Timber</h3>
-              <p>Kiln-dried Mahogany and Segun Teak engineered against warping</p>
+              <h3>100% Seasoned Wood</h3>
+              <p>Kiln-dried Mahogany and Segun engineered against warping</p>
             </div>
           </div>
 
@@ -191,7 +201,7 @@
     </section>
 
     <!-- Curated Collections Asymmetric Bento -->
-    <section class="section">
+    <section class="section" id="curated-collections">
       <div class="container">
         <div class="section-head">
           <div>
@@ -222,7 +232,7 @@
             </a>
 
             <a href="collection.html?category=doors" class="bento-card">
-              <img src="assets/images/products/prod-39-wood-door.jpg" alt="Solid Timber Entrance Doors and Seasoned Door Frames" loading="lazy" width="1000" height="750">
+              <img src="assets/images/products/prod-39-wood-door.jpg" alt="Solid Wood Entrance Doors and Seasoned Door Frames" loading="lazy" width="1000" height="750">
               <div class="bento-overlay">
                 <p class="bento-meta">2 Architectural Units · 3.5′×7′ Door Leaf &amp; 6″×2.5″ Frame</p>
                 <h3 class="bento-title">Solid Wood Doors &amp; Frames</h3>
@@ -295,7 +305,7 @@
 
           <a href="collection.html?category=doors" class="cat-card">
             <div class="cat-card-media">
-              <img src="assets/images/products/prod-39-wood-door.jpg" alt="Solid Timber Doors and Frames" loading="lazy" width="400" height="300">
+              <img src="assets/images/products/prod-39-wood-door.jpg" alt="Solid Wood Doors and Frames" loading="lazy" width="400" height="300">
             </div>
             <div class="cat-card-body">
               <h3 class="cat-card-title">Solid Doors</h3>
@@ -313,7 +323,7 @@
           <div>
             <p class="section-kicker">Signature Editions</p>
             <h2 class="section-title">Featured Solid Wood Pieces</h2>
-            <p class="section-subtitle">Select Mahogany or Segun Teak on any card to compare finishes, inspect dimensions, or add directly to your cart.</p>
+            <p class="section-subtitle">Select Mahogany or Segun on any card to compare finishes, inspect dimensions, or add directly to your cart.</p>
           </div>
           <a href="collection.html" class="btn btn-primary">Explore All 40 Pieces →</a>
         </div>
@@ -324,7 +334,7 @@
       </div>
     </section>
 
-    <!-- Editorial Module Highlights: Shop the Room & Timber Guide -->
+    <!-- Editorial Module Highlights: Shop the Room & Wood Guide -->
     <section class="section section--subtle">
       <div class="container">
         <div class="editorial-split">
@@ -341,10 +351,10 @@
           <a href="timber-guide.html" class="editorial-tile">
             <img src="assets/images/scenes/craft-atelier.jpg" alt="SAKAN Solid Wood Craftsmanship Atelier" loading="lazy" width="900" height="600">
             <div class="editorial-tile-content">
-              <p class="section-kicker" style="color:#F3D9BC;">Timber Provenance</p>
-              <h3>Mahogany vs. Segun Teak</h3>
+              <p class="section-kicker" style="color:#F3D9BC;">Wood Provenance</p>
+              <h3>Mahogany vs. Segun</h3>
               <p>Understand grain character, kiln-seasoning science, and our four-stage handcrafted joinery process.</p>
-              <span class="btn btn-secondary btn-sm">Read Timber Guide →</span>
+              <span class="btn btn-secondary btn-sm">Read Wood Guide →</span>
             </div>
           </a>
         </div>
@@ -358,7 +368,7 @@
       <div class="footer-top">
         <div>
           <img src="assets/images/sakan-logo-light.png" alt="SAKAN Industries Limited" class="footer-logo" width="150" height="119" loading="lazy">
-          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun Teak residential furniture, executive boardroom suites, and architectural timber doors.</p>
+          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun residential furniture, executive boardroom suites, and architectural wood doors.</p>
         </div>
 
         <div>
@@ -368,7 +378,7 @@
             <li><a href="categories.html">Categories</a></li>
             <li><a href="collection.html">Collection (40)</a></li>
             <li><a href="room-view.html">Shop the Room</a></li>
-            <li><a href="timber-guide.html">Timber Guide</a></li>
+            <li><a href="timber-guide.html">Wood Guide</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
@@ -391,7 +401,7 @@
             <li><button type="button" id="footerOpenCart">View Shopping Cart</button></li>
             <li><a href="contact.html">Showroom Consultation</a></li>
             <li><a href="contact.html">Custom Sizing &amp; Orders</a></li>
-            <li><a href="timber-guide.html">Timber Care Guide</a></li>
+            <li><a href="timber-guide.html">Wood Care Guide</a></li>
           </ul>
         </div>
       </div>
@@ -404,6 +414,6 @@
   </footer>
 
   <script src="assets/js/products.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/app.js?v=10"></script>
 </body>
 </html>

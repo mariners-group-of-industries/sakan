@@ -12,10 +12,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=6">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/room-view.css">
 </head>
 <body data-page="room-view">
 
@@ -24,18 +25,18 @@
       <p class="topbar-note">
         <strong>SAKAN INDUSTRIES LIMITED</strong>
         <span aria-hidden="true">·</span>
-        <span>100% Kiln-Seasoned Mahogany &amp; Segun Teak · Handcrafted Solid Wood Furniture</span>
+        <span>100% Kiln-Seasoned Mahogany &amp; Segun · Handcrafted Solid Wood Furniture</span>
       </p>
       <div class="topbar-controls">
-        <span style="color: var(--ink-on-dark-muted);">Default Timber:</span>
-        <div class="segmented-mini" role="group" aria-label="Default timber selection">
+        <span style="color: var(--ink-on-dark-muted);">Default Wood:</span>
+        <div class="segmented-mini" role="group" aria-label="Default wood selection">
           <button type="button" data-global-wood="mahogany" aria-pressed="true">
             <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
             <span>Mahogany</span>
           </button>
           <button type="button" data-global-wood="teak" aria-pressed="false">
             <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
-            <span>Segun Teak</span>
+            <span>Segun</span>
           </button>
         </div>
       </div>
@@ -57,7 +58,7 @@
         <a href="categories.html" class="nav-link">Categories</a>
         <a href="collection.html" class="nav-link">Collection (40)</a>
         <a href="room-view.html" class="nav-link is-active" aria-current="page">Shop the Room</a>
-        <a href="timber-guide.html" class="nav-link">Timber Guide</a>
+        <a href="timber-guide.html" class="nav-link">Wood Guide</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
 
@@ -99,17 +100,8 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">Home</a>
-          <span aria-hidden="true">/</span>
-          <span>Shop the Room</span>
-        </nav>
         <div class="page-hero-inner">
-          <div>
-            <p class="section-kicker">Interactive Room Explorer</p>
-            <h1 class="page-hero-title">Shop Directly From Curated Spaces</h1>
-            <p class="page-hero-desc">Select any numbered marker on the living sanctuary below to inspect Mahogany and Segun Teak options side by side.</p>
-          </div>
+          <h1 class="page-hero-title">Shop Directly From Curated Spaces</h1>
           <a href="collection.html" class="btn btn-secondary">Browse Individual Pieces</a>
         </div>
       </div>
@@ -124,7 +116,7 @@
             <button type="button" class="hotspot-pin" style="left: 84%; top: 76%;" data-hotspot-id="10" aria-pressed="false" aria-label="Solid Wood Center &amp; Tea Table">2</button>
             <button type="button" class="hotspot-pin" style="left: 11%; top: 68%;" data-hotspot-id="7" aria-pressed="false" aria-label="6-Seater Solid Wood Dining Set">3</button>
             <button type="button" class="hotspot-pin" style="left: 73%; top: 70%;" data-hotspot-id="13" aria-pressed="false" aria-label="Bedside Nightstand Table">4</button>
-            <button type="button" class="hotspot-pin" style="left: 56%; top: 44%;" data-hotspot-id="39" aria-pressed="false" aria-label="Solid Timber Entrance Door Leaf">5</button>
+            <button type="button" class="hotspot-pin" style="left: 56%; top: 44%;" data-hotspot-id="39" aria-pressed="false" aria-label="Solid Wood Entrance Door Leaf">5</button>
           </div>
 
           <div class="hotspot-detail-card" id="hotspotCard" aria-live="polite">
@@ -141,7 +133,7 @@
           <div>
             <p class="section-kicker">Complete Room Pairings</p>
             <h2 class="section-title">Coordinated Architectural Suites</h2>
-            <p class="section-subtitle">Add an entire room ensemble in your selected timber finish with a single click.</p>
+            <p class="section-subtitle">Add an entire room ensemble in your selected wood finish with a single click.</p>
           </div>
         </div>
 
@@ -214,7 +206,7 @@
       <div class="footer-top">
         <div>
           <img src="assets/images/sakan-logo-light.png" alt="SAKAN Industries Limited" class="footer-logo" width="150" height="119" loading="lazy">
-          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun Teak residential furniture, executive boardroom suites, and architectural timber doors.</p>
+          <p class="footer-desc">SAKAN INDUSTRIES LIMITED crafts kiln-seasoned solid Mahogany and Segun residential furniture, executive boardroom suites, and architectural wood doors.</p>
         </div>
 
         <div>
@@ -224,7 +216,7 @@
             <li><a href="categories.html">Categories</a></li>
             <li><a href="collection.html">Collection (40)</a></li>
             <li><a href="room-view.html">Shop the Room</a></li>
-            <li><a href="timber-guide.html">Timber Guide</a></li>
+            <li><a href="timber-guide.html">Wood Guide</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
@@ -247,7 +239,7 @@
             <li><button type="button" id="footerOpenCart">View Shopping Cart</button></li>
             <li><a href="contact.html">Showroom Consultation</a></li>
             <li><a href="contact.html">Custom Sizing &amp; Orders</a></li>
-            <li><a href="timber-guide.html">Timber Care Guide</a></li>
+            <li><a href="timber-guide.html">Wood Care Guide</a></li>
           </ul>
         </div>
       </div>
@@ -260,6 +252,6 @@
   </footer>
 
   <script src="assets/js/products.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/app.js?v=8"></script>
 </body>
 </html>

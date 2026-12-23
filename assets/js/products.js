@@ -26,7 +26,7 @@ window.SAKAN_PRODUCTS = [
     featured: true,
     bestseller: true,
     image: 'assets/images/products/prod-01-king-bed.jpg',
-    description: 'Architectural king-size solid hardwood bed built with kiln-seasoned timber joinery, slatted headboard, and hand-rubbed satin lacquer.'
+    description: 'Architectural king-size solid hardwood bed built with kiln-seasoned wood joinery, slatted headboard, and hand-rubbed satin lacquer.'
   },
   {
     id: 2,
@@ -40,7 +40,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-02-semi-double-bed.jpg',
-    description: 'Balanced 5′ × 7′ semi-double bed featuring a subtly beveled paneled headboard, solid side rails, and tapered timber legs.'
+    description: 'Balanced 5′ × 7′ semi-double bed featuring a subtly beveled paneled headboard, solid side rails, and tapered wood legs.'
   },
   {
     id: 3,
@@ -54,7 +54,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: true,
     image: 'assets/images/products/prod-03-almirah-2door.jpg',
-    description: 'Classic two-door solid timber almirah equipped with a full-width garment rod, lockable interior drawer, and heavy-duty shelving.'
+    description: 'Classic two-door solid wood almirah equipped with a full-width garment rod, lockable interior drawer, and heavy-duty shelving.'
   },
   {
     id: 4,
@@ -110,7 +110,7 @@ window.SAKAN_PRODUCTS = [
     featured: true,
     bestseller: true,
     image: 'assets/images/products/prod-07-dining-6seater.jpg',
-    description: 'Complete six-seater solid timber dining ensemble featuring a thick beveled plank tabletop and six ergonomically slatted chairs.'
+    description: 'Complete six-seater solid wood dining ensemble featuring a thick beveled plank tabletop and six ergonomically slatted chairs.'
   },
   {
     id: 8,
@@ -194,7 +194,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-13-bedside-table.jpg',
-    description: 'Minimalist solid timber nightstand with two smooth-glide bedside drawers, open lower book shelf, and slender tapered legs.'
+    description: 'Minimalist solid wood nightstand with two smooth-glide bedside drawers, open lower book shelf, and slender tapered legs.'
   },
   {
     id: 14,
@@ -208,7 +208,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-14-bookshelf.jpg',
-    description: 'Clean-lined four-tier open wooden bookcase engineered with solid timber uprights and thick load-bearing shelves.'
+    description: 'Clean-lined four-tier open wooden bookcase engineered with solid wood uprights and thick load-bearing shelves.'
   },
   {
     id: 15,
@@ -264,7 +264,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-18-shoe-rack.jpg',
-    description: 'Entryway solid wood shoe rack cabinet with breathable louvered double doors, upper key drawer, and elevated timber legs.'
+    description: 'Entryway solid wood shoe rack cabinet with breathable louvered double doors, upper key drawer, and elevated wood legs.'
   },
   {
     id: 19,
@@ -292,7 +292,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-20-alna.jpg',
-    description: 'Modern craft rendition of the heritage wooden garment stand, built with smoothly turned solid timber rails and sturdy trestle legs.'
+    description: 'Modern craft rendition of the heritage wooden garment stand, built with smoothly turned solid wood rails and sturdy trestle legs.'
   },
   {
     id: 21,
@@ -362,7 +362,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-25-kitchen-cabinet.jpg',
-    description: 'Moisture-sealed solid kiln-seasoned timber kitchen cabinetry crafted to elevate everyday culinary spaces for decades.'
+    description: 'Moisture-sealed solid kiln-seasoned wood kitchen cabinetry crafted to elevate everyday culinary spaces for decades.'
   },
   {
     id: 26,
@@ -376,7 +376,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-26-meatsafe.jpg',
-    description: 'Architectural solid timber pantry cupboard with breathable woven panel ventilation and elevated hardwood legs.'
+    description: 'Architectural solid wood pantry cupboard with breathable woven panel ventilation and elevated hardwood legs.'
   },
   {
     id: 27,
@@ -404,7 +404,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-28-wall-mirror.jpg',
-    description: 'Statement wall mirror framed in richly grained solid timber to bring warmth and depth to foyers, bedrooms, and dining rooms.'
+    description: 'Statement wall mirror framed in richly grained solid wood to bring warmth and depth to foyers, bedrooms, and dining rooms.'
   },
   {
     id: 29,
@@ -460,7 +460,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-32-file-cabinet.jpg',
-    description: 'Executive vertical four-drawer filing cabinet featuring precision-mitered timber fronts, brass card pulls, and central locking.'
+    description: 'Executive vertical four-drawer filing cabinet featuring precision-mitered wood fronts, brass card pulls, and central locking.'
   },
   {
     id: 33,
@@ -474,7 +474,7 @@ window.SAKAN_PRODUCTS = [
     featured: true,
     bestseller: false,
     image: 'assets/images/products/prod-33-conference-table.jpg',
-    description: 'Architectural eight-seat boardroom table crafted from thick book-matched seasoned solid timber with sturdy pedestal support.'
+    description: 'Architectural eight-seat boardroom table crafted from thick book-matched seasoned solid wood with sturdy pedestal support.'
   },
   {
     id: 34,
@@ -516,7 +516,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-36-bunk-bed.jpg',
-    description: 'Heavy-duty solid timber double-decker bunk bed featuring full upper safety guardrails, integrated ladder, and mortised joints.'
+    description: 'Heavy-duty solid wood double-decker bunk bed featuring full upper safety guardrails, integrated ladder, and mortised joints.'
   },
   {
     id: 37,
@@ -530,7 +530,7 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: false,
     image: 'assets/images/products/prod-37-room-partition.jpg',
-    description: 'Architectural three-panel folding room divider with geometric carved timber latticework and solid brass bi-fold hinges.'
+    description: 'Architectural three-panel folding room divider with geometric carved wood latticework and solid brass bi-fold hinges.'
   },
   {
     id: 38,
@@ -549,7 +549,7 @@ window.SAKAN_PRODUCTS = [
   {
     id: 39,
     sku: 'SKN-039',
-    name: 'Solid Timber Entrance Door Leaf',
+    name: 'Solid Wood Entrance Door Leaf',
     specTag: '3.5′ × 7′ Solid Wood',
     category: 'doors',
     mahogany: 22000,
@@ -572,6 +572,6 @@ window.SAKAN_PRODUCTS = [
     featured: false,
     bestseller: true,
     image: 'assets/images/products/prod-40-door-frame.jpg',
-    description: 'Precision-milled 6″ × 2.5″ kiln-seasoned solid timber door frame engineered for dimensional stability, moisture resistance, and lasting fit.'
+    description: 'Precision-milled 6″ × 2.5″ kiln-seasoned solid wood door frame engineered for dimensional stability, moisture resistance, and lasting fit.'
   }
 ];

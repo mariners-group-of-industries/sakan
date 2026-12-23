@@ -69,7 +69,7 @@
   }
 
   function getWoodLabel(wood) {
-    return wood === 'teak' ? 'Segun Teak' : 'Mahogany';
+    return wood === 'teak' ? 'Segun' : 'Mahogany';
   }
 
   function saveState() {
@@ -191,7 +191,7 @@
           <a href="categories.html" class="nav-link ${PAGE === 'categories' ? 'is-active' : ''}">Categories</a>
           <a href="collection.html" class="nav-link ${PAGE === 'collection' ? 'is-active' : ''}">Collection (40)</a>
           <a href="room-view.html" class="nav-link ${PAGE === 'room-view' ? 'is-active' : ''}">Shop the Room</a>
-          <a href="timber-guide.html" class="nav-link ${PAGE === 'timber-guide' ? 'is-active' : ''}">Timber Guide</a>
+          <a href="timber-guide.html" class="nav-link ${PAGE === 'timber-guide' ? 'is-active' : ''}">Wood Guide</a>
           <a href="contact.html" class="nav-link ${PAGE === 'contact' ? 'is-active' : ''}">Contact</a>
         </nav>
       </dialog>
@@ -243,7 +243,7 @@
     const regularPrice = getRegularPrice(activePrice);
     const altWood = wood === 'mahogany' ? 'teak' : 'mahogany';
     const altPrice = p[altWood];
-    const altLabel = altWood === 'teak' ? 'Teak' : 'Mahogany';
+    const altLabel = altWood === 'teak' ? 'Segun' : 'Mahogany';
     const isSaved = state.wishlist.includes(p.id);
     const isCompared = state.compare.includes(p.id);
 
@@ -287,14 +287,14 @@
             <a href="${detailUrl}">${p.name}</a>
           </h3>
 
-          <div class="card-wood-selector" role="group" aria-label="Select timber for ${p.name}">
+          <div class="card-wood-selector" role="group" aria-label="Select wood for ${p.name}">
             <button type="button" class="wood-chip" data-card-wood="${p.id}:mahogany" aria-pressed="${wood === 'mahogany'}">
               <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
               <span>Mahogany</span>
             </button>
             <button type="button" class="wood-chip" data-card-wood="${p.id}:teak" aria-pressed="${wood === 'teak'}">
               <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
-              <span>Segun Teak</span>
+              <span>Segun</span>
             </button>
           </div>
 
@@ -445,7 +445,7 @@
           <span class="price-tile-value" style="display:block;">${formatTaka(p.mahogany)}</span>
         </div>
         <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak <span class="offer-pill">20% OFF</span></span>
+          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun <span class="offer-pill">20% OFF</span></span>
           <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
           <span class="price-tile-value" style="display:block;">${formatTaka(p.teak)}</span>
         </div>
@@ -467,19 +467,6 @@
     if (!p) return;
 
     document.title = `${p.name} — SAKAN Industries Limited`;
-
-    const crumb = $('#pdpBreadcrumb');
-    if (crumb) {
-      crumb.innerHTML = `
-        <a href="index.html">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="collection.html">Collection</a>
-        <span aria-hidden="true">/</span>
-        <a href="collection.html?category=${p.category}">${getCategoryLabel(p.category)}</a>
-        <span aria-hidden="true">/</span>
-        <span>${p.name}</span>
-      `;
-    }
 
     const prevId = p.id <= 1 ? PRODUCTS.length : p.id - 1;
     const nextId = p.id >= PRODUCTS.length ? 1 : p.id + 1;
@@ -518,15 +505,16 @@
             <span>Enlarge View</span>
           </button>
         </div>
+        <p class="pdp-image-note">Image is illustrative; please confirm the design and finish before ordering.</p>
 
         <div class="pdp-craft-strip">
           <div class="pdp-craft-pill">
             <strong>100% Solid Hardwood</strong>
-            <span>Kiln-seasoned timber with zero veneer core</span>
+            <span>Kiln-seasoned wood with zero veneer core</span>
           </div>
           <div class="pdp-craft-pill">
             <strong>Mortise &amp; Tenon</strong>
-            <span>Precision architectural timber joinery</span>
+            <span>Precision architectural wood joinery</span>
           </div>
           <div class="pdp-craft-pill">
             <strong>Satin Lacquer Seal</strong>
@@ -536,14 +524,7 @@
       </div>
 
       <div class="pdp-info-col">
-        <div class="quickview-meta">
-          <span class="mrp-cat-tag">${getCategoryLabel(p.category)}</span>
-          <span class="num">${p.sku} · Model #${String(p.id).padStart(2, '0')}</span>
-          <span>· ${p.dimensions}</span>
-        </div>
-
         <h1 class="pdp-title">${p.name}</h1>
-        <p class="pdp-desc">${p.description}</p>
 
         <div class="pdp-price-header">
           <div class="pdp-price-stack">
@@ -559,8 +540,8 @@
           </div>
         </div>
 
-        <p class="pdp-timber-label">Select Solid Timber</p>
-        <div class="pdp-timber-grid" role="group" aria-label="Choose solid timber for ${p.name}">
+        <p class="pdp-timber-label">Select Solid Wood</p>
+        <div class="pdp-timber-grid" role="group" aria-label="Choose solid wood for ${p.name}">
           <button type="button" class="pdp-timber-card" data-pdp-wood="mahogany" aria-pressed="${state.pdpWood === 'mahogany'}">
             <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany Wood</span>
             <span class="price-regular">${formatTaka(getRegularPrice(p.mahogany))}</span>
@@ -568,10 +549,10 @@
             <span class="pdp-timber-sub">Warm walnut-sienna grain</span>
           </button>
           <button type="button" class="pdp-timber-card" data-pdp-wood="teak" aria-pressed="${state.pdpWood === 'teak'}">
-            <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak Wood</span>
+            <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Wood</span>
             <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
             <span class="qv-wood-price">${formatTaka(p.teak)}</span>
-            <span class="pdp-timber-sub">Oil-rich golden teak (+${formatTaka(diff)})</span>
+            <span class="pdp-timber-sub">Oil-rich golden Segun (+${formatTaka(diff)})</span>
           </button>
         </div>
 
@@ -614,14 +595,14 @@
                 <div><dt>Dimensions</dt><dd>${p.dimensions}</dd></div>
                 <div><dt>Specification</dt><dd>${p.specTag}</dd></div>
                 <div><dt>Mahogany Option</dt><dd class="num">${formatTaka(p.mahogany)}</dd></div>
-                <div><dt>Segun Teak Option</dt><dd class="num">${formatTaka(p.teak)}</dd></div>
+                <div><dt>Segun Option</dt><dd class="num">${formatTaka(p.teak)}</dd></div>
               </dl>
             </div>
           </details>
 
           <details class="pdp-acc">
             <summary>
-              <span>Timber Provenance &amp; Joinery</span>
+              <span>Wood Provenance &amp; Joinery</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
             </summary>
             <div class="pdp-acc-body">
@@ -700,14 +681,14 @@
               <span class="qv-wood-price">${formatTaka(p.mahogany)}</span>
             </button>
             <button type="button" class="qv-wood-btn" data-qv-wood="teak" aria-pressed="${state.quickViewWood === 'teak'}">
-              <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun Teak <span class="offer-pill">20% OFF</span></span>
+              <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun <span class="offer-pill">20% OFF</span></span>
               <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
               <span class="qv-wood-price">${formatTaka(p.teak)}</span>
             </button>
           </div>
 
           <p style="margin:0; font-size:var(--text-xs); color:var(--ink-muted);">
-            Segun Teak upgrade difference: <strong class="num">+${formatTaka(diff)}</strong>
+            Segun upgrade difference: <strong class="num">+${formatTaka(diff)}</strong>
           </p>
 
           <div class="qty-row">
@@ -803,7 +784,7 @@
     if (!body || !footer) return;
 
     if (state.cart.length === 0) {
-      body.innerHTML = `<p style="color:var(--ink-secondary); text-align:center; padding: 48px 12px;">Your cart is empty. Select Mahogany or Segun Teak on any furniture piece to add it.</p>`;
+      body.innerHTML = `<p style="color:var(--ink-secondary); text-align:center; padding: 48px 12px;">Your cart is empty. Select Mahogany or Segun on any furniture piece to add it.</p>`;
       footer.innerHTML = '';
       return;
     }
@@ -999,7 +980,7 @@
                 <strong class="num" style="color:var(--wood-mahogany);">${formatTaka(p.mahogany)}</strong>
               </div>
               <div class="compare-spec-row">
-                <span>Segun Teak</span>
+                <span>Segun</span>
                 <strong class="num">${formatTaka(p.teak)}</strong>
               </div>
               <div class="compare-spec-row">
@@ -1030,7 +1011,7 @@
         <div style="min-width:0; flex:1;">
           <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
           <div class="num" style="font-size:12px; color:var(--ink-muted);">
-            Mahogany: ${formatTaka(p.mahogany)} · Teak: ${formatTaka(p.teak)}
+            Mahogany: ${formatTaka(p.mahogany)} · Segun: ${formatTaka(p.teak)}
           </div>
         </div>
       </a>
@@ -1040,24 +1021,42 @@
   function setHeroSlide(idx) {
     const slides = $$('.hero-slide');
     if (!slides.length) return;
-    state.heroSlide = idx % slides.length;
-    slides.forEach((s, i) => s.classList.toggle('is-active', i === state.heroSlide));
+    state.heroSlide = ((idx % slides.length) + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === state.heroSlide));
+    $$('[data-hero-target]').forEach(button => {
+      button.setAttribute('aria-current', String(Number(button.dataset.heroTarget) === state.heroSlide));
+    });
   }
 
   function startHeroAutoplay() {
-    const slides = $$('.hero-slide');
-    if (slides.length < 2) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timer = setInterval(() => setHeroSlide(state.heroSlide + 1), 2000);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        clearInterval(timer);
-      } else {
-        clearInterval(timer);
-        timer = setInterval(() => setHeroSlide(state.heroSlide + 1), 2000);
-      }
+    const hero = $('.hero');
+    if (!hero || $$('.hero-slide').length < 2) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    let visible = true;
+    function syncPlayback() {
+      clearTimeout(timer);
+      const paused = document.hidden || !visible || reducedMotion.matches;
+      hero.classList.toggle('is-motion-paused', paused);
+      if (!paused) timer = setTimeout(() => {
+        setHeroSlide(state.heroSlide + 1);
+        syncPlayback();
+      }, 2000);
+    }
+    hero.addEventListener('click', event => {
+      if (event.target.closest('[data-hero-target]')) syncPlayback();
     });
+    document.addEventListener('visibilitychange', syncPlayback);
+    reducedMotion.addEventListener('change', syncPlayback);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[0].isIntersecting;
+        syncPlayback();
+      }).observe(hero);
+    }
+    syncPlayback();
   }
+
 
   /* ==========================================================================
      Event Delegation
@@ -1419,7 +1418,7 @@
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0, rootMargin: '0px 0px -24px 0px' }
     );
     return revealObserver;
   }
@@ -1432,7 +1431,7 @@
     const observer = ensureRevealObserver();
     const elements = $$(REVEAL_SELECTORS, root);
 
-    // Group siblings by parent so each row/grid staggers cleanly (0, 55, 110, 165ms)
+    // Stagger siblings within each grid; cap the delay so large catalogs stay responsive.
     const parentCounts = new Map();
     const vh = window.innerHeight || 900;
 
@@ -1446,7 +1445,7 @@
       const parent = el.parentElement || document.body;
       const idx = parentCounts.get(parent) || 0;
       parentCounts.set(parent, idx + 1);
-      el.style.setProperty('--reveal-delay', `${(idx % 4) * 55}ms`);
+      el.style.setProperty('--reveal-delay', `${(idx % 4) * 80}ms`);
 
       // Immediately reveal anything already visible in the initial viewport
       const rect = el.getBoundingClientRect();
@@ -1475,6 +1474,15 @@
   startHeroAutoplay();
   initScrollProgressFallback();
   observeScrollReveals(document);
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
+    if (event.matches) {
+      revealObserver?.disconnect();
+      document.documentElement.classList.remove('has-scroll-anim');
+      $$('[data-reveal]').forEach(el => el.classList.add('is-revealed'));
+    } else {
+      observeScrollReveals(document);
+    }
+  });
 
   // Pre-fill model on contact.html if navigated from a product page
   const prefillModel = params.get('model');
