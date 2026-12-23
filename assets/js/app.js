@@ -26,7 +26,6 @@
     search: params.get('q') || '',
     sort: 'serial',
     wishlistOnly: params.get('wishlist') === '1',
-    activeHotspotId: 9,
     pdpId: PRODUCTS.some((p) => p.id === initialProductId) ? initialProductId : 1,
     pdpWood: initialPdpWood,
     quickViewId: 1,
@@ -417,44 +416,146 @@
     observeScrollReveals(grid);
   }
 
-  function renderHotspotCard() {
-    const card = $('#hotspotCard');
-    if (!card) return;
-    const p = PRODUCTS.find((item) => item.id === state.activeHotspotId) || PRODUCTS[8];
+  function initRoomExplorer() {
+    const explorer = $('.room-explorer');
+    if (!explorer) return;
 
-    $$('.hotspot-pin').forEach((pin) => {
-      pin.setAttribute('aria-pressed', String(Number(pin.dataset.hotspotId) === p.id));
+    // Coordinates are percentages of the original room photograph.
+    const rooms = {
+      living: {
+        alt: 'Living room overlooking a woodland garden',
+        pieces: [
+          { id: 9, name: 'Sofa set', x: 28, y: 77 },
+          { id: 10, name: 'Tea table', x: 81, y: 83 },
+          { id: 7, name: 'Dining set', x: 12, y: 62 },
+          { id: 13, name: 'Side table', x: 53, y: 71 },
+          { id: 39, name: 'Wood door', x: 41, y: 40 }
+        ]
+      },
+      bedroom: {
+        alt: 'Sunlit bedroom with a wooden bed and bedside table',
+        pieces: [
+          { id: 1, name: 'King bed', x: 77, y: 66 },
+          { id: 13, name: 'Nightstand', x: 53, y: 62 }
+        ]
+      },
+      dining: {
+        alt: 'Dining room with a long wooden table and serving furniture',
+        pieces: [
+          { id: 7, name: 'Dining set', x: 52, y: 68 },
+          { id: 24, name: 'Serving trolley', x: 10, y: 65 }
+        ]
+      }
+    };
+    const roomPhoto = $('#roomPhoto');
+    const pins = $('#roomPins');
+    const productImage = $('#roomProductImage');
+    const save = $('.room-save', explorer);
+    const finishes = $('.room-finishes', explorer);
+    const lightbox = $('#roomLightbox');
+    const roomButtons = $$('[data-room]', explorer);
+    let pieces;
+    let position;
+    let product;
+
+    // Fade only after the new photograph has loaded, never when changing wood.
+    for (const photo of [roomPhoto, productImage]) {
+      photo.addEventListener('load', () => {
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          photo.animate?.([{ opacity: 0.5 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+        }
+      });
+    }
+
+    $('.room-offer', explorer).textContent = `${OFFER_DISCOUNT_RATE * 100}% off`;
+    for (const wood of ['mahogany', 'teak']) {
+      finishes.insertAdjacentHTML('beforeend', `
+        <label class="room-finish">
+          <input type="radio" name="roomWood" value="${wood}">
+          <span class="finish-name"><span class="wood-dot wood-dot--${wood}" aria-hidden="true"></span>${getWoodLabel(wood)}</span>
+          <span class="finish-prices num"><strong></strong><s></s></span>
+        </label>
+      `);
+    }
+
+    function syncWood() {
+      const wood = getCardWood(product.id);
+      for (const input of $$('input', finishes)) input.checked = input.value === wood;
+      $('#roomDetails').href = `product.html?id=${product.id}&wood=${wood}`;
+      $('#roomAdd').setAttribute('aria-label', `Add to Cart: ${product.name}, ${getWoodLabel(wood)}`);
+    }
+
+    function syncWishlist() {
+      save.setAttribute('aria-pressed', String(state.wishlist.includes(product.id)));
+    }
+
+    function showPiece(index) {
+      position = (index + pieces.length) % pieces.length;
+      product = PRODUCTS.find(item => item.id === pieces[position].id);
+      $$('.hotspot-pin', pins).forEach((pin, i) => {
+        pin.setAttribute('aria-pressed', String(i === position));
+      });
+      $('#piecePosition').textContent = `${String(position + 1).padStart(2, '0')} / ${String(pieces.length).padStart(2, '0')}`;
+      productImage.src = product.image;
+      productImage.alt = product.name;
+      $('#roomProductCode').textContent = `${product.sku}  ·  ${getCategoryLabel(product.category)}`;
+      $('#roomProductTitle').textContent = product.name;
+      $('#roomDimensions').textContent = product.dimensions;
+      for (const label of $$('.room-finish', finishes)) {
+        const price = product[$('input', label).value];
+        $('strong', label).textContent = formatTaka(price);
+        $('s', label).textContent = formatTaka(getRegularPrice(price));
+      }
+      save.dataset.wishlist = product.id;
+      $('#roomAdd').dataset.addCart = product.id;
+      syncWood();
+      syncWishlist();
+    }
+
+    function showRoom(button) {
+      const room = rooms[button.dataset.room];
+      pieces = room.pieces;
+      for (const option of roomButtons) option.setAttribute('aria-pressed', String(option === button));
+      roomPhoto.src = $('img', button).src;
+      roomPhoto.alt = room.alt;
+      roomPhoto.parentElement.dataset.scene = button.dataset.room;
+      pins.innerHTML = pieces.map(({ name, x, y }, i) => `
+        <button type="button" class="hotspot-pin" style="left:${x}%;top:${y}%" data-piece="${i}"
+                aria-label="${i + 1}. ${name}" aria-controls="hotspotCard">
+          <span class="pin-number">${i + 1}</span>
+          <span class="pin-caption" data-placement="${x < 15 ? 'left-edge' : y < 50 ? 'upper' : 'center'}" aria-hidden="true">${name}</span>
+        </button>
+      `).join('');
+      showPiece(0);
+    }
+
+    for (const button of roomButtons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') !== 'true') showRoom(button);
+      });
+    }
+    pins.addEventListener('click', event => {
+      const pin = event.target.closest('[data-piece]');
+      if (pin) showPiece(Number(pin.dataset.piece));
     });
-
-    card.innerHTML = `
-      <div class="hotspot-preview-thumb">
-        <img src="${p.image}" alt="${p.name}" width="480" height="360">
-      </div>
-      <div>
-        <div class="product-cat-label" style="margin-bottom:6px;">
-          <span class="num">${p.sku} · #${String(p.id).padStart(2, '0')}</span>
-          <span>${getCategoryLabel(p.category)}</span>
-        </div>
-        <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:var(--text-2xl); font-weight:600; line-height:1.15;">${p.name}</h3>
-        <p style="margin:0; font-size:var(--text-sm); color:var(--ink-secondary);">${p.description}</p>
-      </div>
-      <div class="hotspot-price-pair">
-        <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--mahogany"></span>Mahogany <span class="offer-pill">20% OFF</span></span>
-          <span class="price-regular">${formatTaka(getRegularPrice(p.mahogany))}</span>
-          <span class="price-tile-value" style="display:block;">${formatTaka(p.mahogany)}</span>
-        </div>
-        <div class="price-tile">
-          <span class="price-tile-label"><span class="wood-dot wood-dot--teak"></span>Segun <span class="offer-pill">20% OFF</span></span>
-          <span class="price-regular">${formatTaka(getRegularPrice(p.teak))}</span>
-          <span class="price-tile-value" style="display:block;">${formatTaka(p.teak)}</span>
-        </div>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" style="flex:1;" data-add-cart="${p.id}">Add to Cart (${getWoodLabel(state.globalWood)})</button>
-        <a href="product.html?id=${p.id}&wood=${state.globalWood}" class="btn btn-secondary">View Details</a>
-      </div>
-    `;
+    for (const button of $$('[data-piece-step]', explorer)) {
+      button.addEventListener('click', () => showPiece(position + Number(button.dataset.pieceStep)));
+    }
+    finishes.addEventListener('change', event => {
+      state.cardWoodOverrides[product.id] = event.target.value;
+      syncWood();
+    });
+    for (const button of $$('[data-enlarge]', explorer)) {
+      button.addEventListener('click', () => {
+        const source = document.getElementById(button.dataset.enlarge);
+        const photo = $('img', lightbox);
+        photo.src = source.src;
+        photo.alt = source.alt;
+        lightbox.showModal();
+      });
+    }
+    showRoom(roomButtons[0]);
+    return { syncWood, syncWishlist };
   }
 
   /* ==========================================================================
@@ -912,6 +1013,7 @@
     }
     saveState();
     updateHeaderBadges();
+    roomExplorer?.syncWishlist();
     renderFeaturedGrid();
     renderCatalog();
     renderProductDetailPage();
@@ -1078,7 +1180,7 @@
         syncGlobalWoodUI();
         renderFeaturedGrid();
         renderCatalog();
-        renderHotspotCard();
+        roomExplorer?.syncWood();
         renderProductDetailPage();
         return;
       }
@@ -1138,13 +1240,6 @@
       const heroTarget = target.closest('[data-hero-target]');
       if (heroTarget) {
         setHeroSlide(Number(heroTarget.dataset.heroTarget));
-        return;
-      }
-
-      const hotspotPin = target.closest('[data-hotspot-id]');
-      if (hotspotPin) {
-        state.activeHotspotId = Number(hotspotPin.dataset.hotspotId);
-        renderHotspotCard();
         return;
       }
 
@@ -1467,7 +1562,7 @@
   renderFeaturedGrid();
   renderCategoryTabs();
   renderCatalog();
-  renderHotspotCard();
+  const roomExplorer = initRoomExplorer();
   renderProductDetailPage();
   renderCompareTray();
   updateHeaderBadges();

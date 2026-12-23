@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="assets/css/tokens.css?v=7">
   <link rel="stylesheet" href="assets/css/style.css?v=8">
-  <link rel="stylesheet" href="assets/css/room-view.css">
+  <link rel="stylesheet" href="assets/css/room-view.css?v=2">
 </head>
 <body data-page="room-view">
 
@@ -98,32 +98,81 @@
   </header>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <div class="page-hero-inner">
-          <h1 class="page-hero-title">Shop Directly From Curated Spaces</h1>
-          <a href="collection.html" class="btn btn-secondary">Browse Individual Pieces</a>
-        </div>
+    <section class="room-showcase container" aria-labelledby="roomTitle">
+      <div class="room-heading">
+        <h1 id="roomTitle" class="page-hero-title">Shop Directly From Curated Spaces</h1>
+        <a href="collection.html">Browse Individual Pieces
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        </a>
       </div>
-    </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="room-explorer">
+      <div class="room-explorer">
+        <div class="room-gallery">
           <div class="hotspot-canvas">
-            <img src="assets/images/scenes/hotspot-living.jpg" alt="SAKAN Architectural Living Room Showcase" fetchpriority="high" width="1280" height="800">
-            <button type="button" class="hotspot-pin" style="left: 28%; top: 76%;" data-hotspot-id="9" aria-pressed="true" aria-label="5-Seater Solid Wood Sofa Set">1</button>
-            <button type="button" class="hotspot-pin" style="left: 84%; top: 76%;" data-hotspot-id="10" aria-pressed="false" aria-label="Solid Wood Center &amp; Tea Table">2</button>
-            <button type="button" class="hotspot-pin" style="left: 11%; top: 68%;" data-hotspot-id="7" aria-pressed="false" aria-label="6-Seater Solid Wood Dining Set">3</button>
-            <button type="button" class="hotspot-pin" style="left: 73%; top: 70%;" data-hotspot-id="13" aria-pressed="false" aria-label="Bedside Nightstand Table">4</button>
-            <button type="button" class="hotspot-pin" style="left: 56%; top: 44%;" data-hotspot-id="39" aria-pressed="false" aria-label="Solid Wood Entrance Door Leaf">5</button>
+            <div class="room-art">
+              <img id="roomPhoto" src="assets/images/scenes/hotspot-living.jpg" alt="Living room overlooking a woodland garden" fetchpriority="high" width="1600" height="1067">
+              <div id="roomPins" role="group" aria-label="Furniture in this room"></div>
+            </div>
+            <div class="piece-nav" role="group" aria-label="Browse pieces">
+              <button type="button" data-piece-step="-1" aria-label="Previous piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <span id="piecePosition" class="num"></span>
+              <button type="button" data-piece-step="1" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+            <button type="button" class="room-icon room-expand" data-enlarge="roomPhoto" aria-label="Enlarge room photograph" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+            </button>
           </div>
-
-          <div class="hotspot-detail-card" id="hotspotCard" aria-live="polite">
-            <!-- Populated dynamically by app.js -->
+          <div class="room-picker" role="group" aria-label="Choose a room">
+            <button type="button" data-room="living" aria-pressed="true">
+              <img src="assets/images/scenes/hotspot-living.jpg" alt="">Living Room
+            </button>
+            <button type="button" data-room="bedroom" aria-pressed="false">
+              <img src="assets/images/scenes/hero-bedroom.jpg" alt="">Bedroom
+            </button>
+            <button type="button" data-room="dining" aria-pressed="false">
+              <img src="assets/images/scenes/hero-dining.jpg" alt="">Dining Room
+            </button>
           </div>
         </div>
+
+        <article class="hotspot-detail-card" id="hotspotCard" aria-labelledby="roomProductTitle">
+          <div class="room-product-photo">
+            <button class="room-product-zoom" type="button" data-enlarge="roomProductImage" aria-label="Enlarge product photograph" aria-haspopup="dialog">
+              <img id="roomProductImage" alt="" width="480" height="360">
+            </button>
+            <span class="room-offer"></span>
+            <button type="button" class="room-icon room-save" aria-label="Save to wishlist" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+            </button>
+          </div>
+          <div class="room-product-info" aria-live="polite" aria-atomic="true">
+            <p id="roomProductCode"></p>
+            <h2 id="roomProductTitle"></h2>
+            <p class="room-dimensions">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 15 12-12 6 6L9 21zM6 12l3 3m0-6 2 2m1-5 3 3"/></svg>
+              <span id="roomDimensions"></span>
+            </p>
+          </div>
+          <fieldset class="room-finishes">
+            <legend class="sr-only">Choose wood for this piece</legend>
+          </fieldset>
+          <div class="room-actions">
+            <button type="button" class="btn btn-primary" id="roomAdd">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+              Add to Cart
+            </button>
+            <a id="roomDetails" class="btn btn-secondary">View Details
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </article>
       </div>
+      <dialog class="room-lightbox" id="roomLightbox" closedby="any" aria-label="Enlarged photograph">
+        <form method="dialog">
+          <button class="room-icon" aria-label="Close photograph" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        </form>
+        <img alt="">
+      </dialog>
     </section>
 
     <!-- Curated Coordinated Room Suites -->
@@ -252,6 +301,6 @@
   </footer>
 
   <script src="assets/js/products.js?v=6"></script>
-  <script src="assets/js/app.js?v=8"></script>
+  <script src="assets/js/app.js?v=11"></script>
 </body>
 </html>
