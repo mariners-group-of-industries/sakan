@@ -93,6 +93,9 @@
      Inject Shared Native <dialog> Suite, Compare Tray & Toast Across All Pages
      ========================================================================== */
   function injectSharedOverlays() {
+    if (!$('#scrollProgress')) {
+      document.body.insertAdjacentHTML('afterbegin', '<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>');
+    }
     if ($('#quickViewDialog')) return;
     const html = `
       <div class="compare-tray" id="compareTray" hidden aria-live="polite">
@@ -324,6 +327,7 @@
     if (!grid) return;
     const picks = PRODUCTS.filter((p) => p.featured).slice(0, 8);
     grid.innerHTML = picks.map(renderProductCard).join('');
+    observeScrollReveals(grid);
   }
 
   function renderCategoryTabs() {
@@ -410,6 +414,7 @@
     }
 
     grid.innerHTML = list.map(renderProductCard).join('');
+    observeScrollReveals(grid);
   }
 
   function renderHotspotCard() {
@@ -648,6 +653,7 @@
         related = related.concat(extras);
       }
       relGrid.innerHTML = related.slice(0, 4).map(renderProductCard).join('');
+      observeScrollReveals(relGrid);
     }
   }
 
@@ -1362,6 +1368,97 @@
   }
 
   /* ==========================================================================
+     Scroll Animations: Progress Fallback & Staggered IntersectionObserver
+     ========================================================================== */
+  let revealObserver = null;
+  const REVEAL_SELECTORS = [
+    '.section-head',
+    '.pillar-item',
+    '.bento-card',
+    '.cat-card',
+    '.category-feature-card',
+    '.product-card',
+    '.editorial-tile',
+    '.hotspot-canvas',
+    '.hotspot-detail-card',
+    '.suite-card',
+    '.timber-card',
+    '.atelier-photo-card',
+    '.process-card',
+    '.contact-info-item',
+    '.contact-form-card',
+    '.pdp-craft-pill',
+    '.pdp-info-col',
+    '.footer-top > div'
+  ].join(', ');
+
+  function initScrollProgressFallback() {
+    const bar = $('#scrollProgress');
+    if (!bar) return;
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (CSS.supports('animation-timeline', 'scroll()')) return;
+
+    const update = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  function ensureRevealObserver() {
+    if (revealObserver) return revealObserver;
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            revealObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+    );
+    return revealObserver;
+  }
+
+  function observeScrollReveals(root = document) {
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    document.documentElement.classList.add('has-scroll-anim');
+    const observer = ensureRevealObserver();
+    const elements = $$(REVEAL_SELECTORS, root);
+
+    // Group siblings by parent so each row/grid staggers cleanly (0, 55, 110, 165ms)
+    const parentCounts = new Map();
+    const vh = window.innerHeight || 900;
+
+    elements.forEach((el) => {
+      if (el.dataset.revealBound === '1') return;
+      el.dataset.revealBound = '1';
+
+      const isMediaCard = el.matches('.bento-card, .editorial-tile, .product-card, .category-feature-card, .suite-card, .atelier-photo-card');
+      el.setAttribute('data-reveal', isMediaCard ? 'scale' : 'up');
+
+      const parent = el.parentElement || document.body;
+      const idx = parentCounts.get(parent) || 0;
+      parentCounts.set(parent, idx + 1);
+      el.style.setProperty('--reveal-delay', `${(idx % 4) * 55}ms`);
+
+      // Immediately reveal anything already visible in the initial viewport
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.94 && rect.bottom > 0) {
+        requestAnimationFrame(() => el.classList.add('is-revealed'));
+      } else {
+        observer.observe(el);
+      }
+    });
+  }
+
+  /* ==========================================================================
      Initialize
      ========================================================================== */
   injectSharedOverlays();
@@ -1376,6 +1473,8 @@
   renderCompareTray();
   updateHeaderBadges();
   startHeroAutoplay();
+  initScrollProgressFallback();
+  observeScrollReveals(document);
 
   // Pre-fill model on contact.html if navigated from a product page
   const prefillModel = params.get('model');
