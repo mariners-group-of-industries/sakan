@@ -1,34 +1,43 @@
-/* The how-to-order film, on the home page and on Contact. */
+/* The how-to-order film with its steps, on the home page and on Contact. */
 .film-guide { scroll-margin-top: var(--header-height); }
-.film-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: clamp(20px, 2.6vw, 40px); align-items: stretch; }
-.film-row:not(:has(.film-steps)) { grid-template-columns: minmax(0, 1fr); }
+.film { display: grid; overflow: hidden; border-radius: 14px; background: var(--bg-elevated); box-shadow: 0 22px 60px #1d151029; color: var(--ink-on-dark); }
+.film:has(.film-side) { grid-template-columns: minmax(0, 1fr) clamp(270px, 27vw, 372px); }
 
-.film { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--bg-elevated); }
-.film video, .film iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
-.film video:fullscreen { object-fit: contain; }
+.film-screen { position: relative; align-self: center; aspect-ratio: 16 / 9; }
+.film-screen video, .film-screen iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.film-screen video:fullscreen { object-fit: contain; }
 .film-play { position: absolute; inset: 0; display: flex; align-items: flex-end; width: 100%; padding: clamp(12px, 2vw, 26px); border: 0; background: none; color: white; text-align: left; cursor: pointer; }
-.film-play > span { display: flex; align-items: center; gap: 14px; padding: 9px 24px 9px 9px; border-radius: 99px; background: var(--accent); box-shadow: 0 8px 26px #1d151059; font-size: clamp(14px, 1.2vw, 16px); font-weight: 600; line-height: 1.25; transition: background-color 220ms ease; }
+.film-play > span { display: flex; align-items: center; gap: 14px; padding: 9px 26px 9px 9px; border-radius: 99px; background: var(--accent); box-shadow: 0 8px 26px #1d151059; font-size: clamp(14px, 1.2vw, 16px); font-weight: 600; line-height: 1.25; transition: background-color 220ms ease; }
 .film-play svg { flex: none; width: clamp(38px, 3.6vw, 48px); height: auto; padding: 12px; border-radius: 50%; background: white; fill: var(--accent); }
-.film-play small { display: block; font-size: 12px; font-weight: 400; }
+.film-play small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; }
 .film-play:hover > span { background: var(--accent-hover); }
-.film-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; border-radius: 12px; }
+.film-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 
-.film-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border-medium); }
+.film-side { display: flex; flex-direction: column; background: var(--bg-espresso); padding: clamp(12px, 1.3vw, 18px); }
+.film-languages { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 4px; border-radius: 99px; background: rgb(255 255 255 / 10%); }
+.film-languages button { min-height: 38px; border: 0; border-radius: 99px; background: none; color: var(--ink-on-dark); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.film-languages button:hover { background: rgb(255 255 255 / 10%); }
+.film-languages [aria-pressed="true"], .film-languages [aria-pressed="true"]:hover { background: #fffdf8; color: var(--accent-hover); }
+
+.film-steps { flex: 1; display: flex; flex-direction: column; margin: 8px 0 0; padding: 0; list-style: none; }
 .film-steps li { flex: 1; display: flex; }
-.film-steps li + li { border-top: 1px solid var(--border-hairline); }
-.film-steps button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 6px 10px; border: 0; background: none; color: var(--ink-primary); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
-.film-steps b { color: var(--accent); font-size: 17px; font-weight: 500; }
-.film-steps svg { width: 17px; height: 17px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.film-steps time { color: var(--ink-secondary); font-size: 13px; font-weight: 400; }
-.film-steps button:hover { background: var(--bg-subtle); }
-.film-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.film-steps [aria-current] { background: var(--accent-soft); color: var(--accent-hover); font-weight: 600; }
+.film-steps button { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 36px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-on-dark); font-size: 15px; font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color 180ms ease; }
+.film-steps b { color: #d9a878; font-size: 16px; font-weight: 500; }
+.film-steps time { color: var(--ink-on-dark-muted); font-size: 13px; font-weight: 400; }
+.film-steps button:hover { background: rgb(255 255 255 / 8%); }
+.film-steps [aria-current] { background: rgb(255 255 255 / 13%); }
+.film-steps [aria-current]::after { content: ''; position: absolute; inset: auto 12px 0; height: 2px; background: #d9a878; transform: scaleX(var(--done, 0)); transform-origin: left; }
+.film-side button:focus-visible { outline: 2px solid #f3d9bc; outline-offset: -2px; }
 
 @media (max-width: 900px) {
-  .film-row { grid-template-columns: minmax(0, 1fr); }
+  .film:has(.film-side) { grid-template-columns: minmax(0, 1fr); }
+  .film-steps { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row; gap: 0 8px; }
+  .film-steps button { min-height: 46px; }
 }
 @media (max-width: 600px) {
   .film-play > span { gap: 9px; padding: 4px 14px 4px 4px; font-size: 13px; }
   .film-play small { display: none; }
   .film-play svg { width: 30px; padding: 8px; }
+  .film-steps button { grid-template-columns: 16px minmax(0, 1fr); gap: 8px; padding-inline: 8px; font-size: 14px; }
+  .film-steps time { display: none; }
 }

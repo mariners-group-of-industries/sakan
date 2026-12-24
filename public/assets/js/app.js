@@ -1766,37 +1766,97 @@
     }
   });
 
-  // The how-to-order film: one large play button first, then the browser's own controls.
+  /* The how-to-order film. Changing the language keeps the place: the same step, equally far in. */
   for (const box of $$('[data-film]')) {
+    const films = JSON.parse(box.dataset.film);
     const video = $('video', box);
-    const play = $('.film-play', box);
-    const steps = $$('[data-film-steps] button');
-    video.controls = false;
-    play.hidden = false;
-    const start = (at) => {
-      const jump = () => { video.currentTime = at; };
-      if (at !== undefined) {
-        if (video.readyState) jump();
-        else video.addEventListener('loadedmetadata', jump, { once: true });
-      }
-      video.controls = true;
-      play.hidden = true;
-      video.play().catch(() => {});
+    const cover = $('.film-play', box);
+    const languages = $$('[data-language]', box);
+    const steps = $$('.film-steps button', box);
+    let film = films.en;
+    let begun = false;
+
+    const digits = (text) => (film === films.bn ? String(text).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : String(text));
+    const clock = (s) => digits(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+    const stepAt = (time) => film.steps.findLastIndex(([at]) => time >= at);
+    const part = (index) => {
+      const from = index < 0 ? 0 : film.steps[index][0];
+      return [from, (film.steps[index + 1]?.[0] ?? film.length) - from];
     };
-    play.addEventListener('click', () => {
+
+    function mark() {
+      const now = begun ? stepAt(video.currentTime) : -1;
+      steps.forEach((step, i) => {
+        step.toggleAttribute('aria-current', i === now);
+        if (i === now) {
+          const [from, length] = part(i);
+          step.style.setProperty('--done', Math.min(1, (video.currentTime - from) / length).toFixed(3));
+        }
+      });
+    }
+    function start(at) {
+      if (at !== undefined) {
+        if (video.readyState) video.currentTime = at;
+        else video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+      }
+      begun = true;
+      video.controls = true;
+      cover.hidden = true;
+      video.play().catch(() => {});
+    }
+    function speak(lang) {
+      const index = stepAt(video.currentTime);
+      const [from, length] = part(index);
+      const share = (video.currentTime - from) / length;
+      const playing = begun && !video.paused;
+      film = films[lang];
+      for (const button of languages) button.setAttribute('aria-pressed', String(button.dataset.language === lang));
+      video.poster = film.poster;
+      video.setAttribute('aria-label', film.title);
+      cover.lang = $('.film-steps', box).lang = lang;
+      $('[data-play]', cover).textContent = film.play;
+      $('small', cover).textContent = film.note;
+      steps.forEach((step, i) => {
+        $('b', step).textContent = i < 7 ? digits(i + 1) : '+';
+        $('span', step).textContent = film.steps[i][1];
+        $('time', step).textContent = clock(film.steps[i][0]);
+      });
+      video.src = film.src;
+      if (!begun) return;
+      const [newFrom, newLength] = part(index);
+      const at = newFrom + share * newLength;
+      if (playing) return start(at);
+      video.preload = 'metadata';
+      video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+    }
+
+    video.controls = false;
+    cover.hidden = false;
+    cover.addEventListener('click', () => {
       start();
       video.focus();
     });
-    for (const step of steps) {
-      step.addEventListener('click', () => {
-        start(Number(step.dataset.at));
-        box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    steps.forEach((step, i) => step.addEventListener('click', () => {
+      start(film.steps[i][0]);
+      video.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }));
+    for (const button of languages) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        speak(button.dataset.language);
+        localStorage.setItem('sakan_film', button.dataset.language);
       });
     }
-    video.addEventListener('timeupdate', () => {
-      const now = steps.findLast((step) => video.currentTime >= Number(step.dataset.at));
-      for (const step of steps) step.toggleAttribute('aria-current', step === now);
+    video.addEventListener('timeupdate', mark);
+    video.addEventListener('ended', () => {
+      if (document.fullscreenElement === video) document.exitFullscreen();
+      begun = false;
+      video.controls = false;
+      cover.hidden = false;
+      video.load();
+      mark();
     });
+    if (localStorage.getItem('sakan_film') === 'bn') speak('bn');
   }
 
   // Pre-fill model on contact.html if navigated from a product page

@@ -395,7 +395,7 @@ test('how to order follows the settings', async () => {
   await save({ tutorial: { video: '' } });
   for (const page of ['/', '/contact']) {
     const { text: html } = await guest('GET', page);
-    assert.ok(html.includes('/assets/video/how-to-order.mp4') && !html.includes('<iframe') && !html.includes('film-section'), page);
+    assert.ok(html.includes('/assets/video/how-to-order.mp4') && html.includes('src="/assets/video/how-to-order-en.mp4') && !html.includes('<iframe') && !html.includes('film-section'), page);
   }
   await save({ tutorial: { video: '', hide: true } });
   for (const page of ['/', '/contact']) assert.ok(!/how-to-order\.mp4|film-guide|VideoObject/.test((await guest('GET', page)).text), page);
