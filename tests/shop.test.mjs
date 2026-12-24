@@ -55,10 +55,10 @@ test('without a database the site still shows the catalogue and refuses orders',
 });
 
 test('the first admin needs the setup key, and there is only one setup', async () => {
-  const body = { name: 'Owner', phone: '01911111111', password: 'admin password' };
+  const body = { name: 'Owner', login: '01911111111', password: 'admin password' };
   assert.equal((await guest('POST', '/api/admin/setup', { ...body, key: 'wrong' })).status, 403);
   assert.equal((await admin('POST', '/api/admin/setup', { ...body, key: 'test-setup-key' })).status, 200);
-  assert.equal((await guest('POST', '/api/admin/setup', { ...body, phone: '01911111112', key: 'test-setup-key' })).status, 409);
+  assert.equal((await guest('POST', '/api/admin/setup', { ...body, login: '01911111112', key: 'test-setup-key' })).status, 409);
   assert.equal((await admin('GET', '/api/admin/state')).data.user.role, 'admin');
 });
 
@@ -123,7 +123,21 @@ test('every admin route is closed to customers and guests', async () => {
     assert.equal((await customer(method, `/api/admin/${path}`, body)).status, 403, `${method} ${path}`);
     assert.equal((await visitor()(method, `/api/admin/${path}`, body)).status, 401, `${method} ${path}`);
   }
-  assert.equal((await customer('POST', '/api/admin/login', { phone: '01799999999', password: rahim.password })).status, 401);
+  assert.equal((await customer('POST', '/api/admin/login', { login: '01799999999', password: rahim.password })).status, 401);
+});
+
+test('an admin can sign in by email, a customer with the same email cannot', async () => {
+  const address = 'Boss@Shop.example';
+  const customer = visitor();
+  await customer('POST', '/api/register', { ...rahim, phone: '01788888888', email: address });
+  assert.equal((await visitor()('POST', '/api/admin/login', { login: address, password: rahim.password })).status, 401);
+  assert.equal((await admin('POST', '/api/admin/admins', { name: 'Boss', login: address, password: 'boss password' })).status, 200);
+  assert.equal((await admin('POST', '/api/admin/admins', { name: 'Boss 2', login: address, password: 'boss password' })).status, 409);
+  const boss = visitor();
+  assert.equal((await boss('POST', '/api/admin/login', { login: address, password: rahim.password })).status, 401);
+  assert.equal((await boss('POST', '/api/admin/login', { login: address, password: 'boss password' })).status, 200);
+  assert.equal((await boss('GET', '/api/admin/summary')).status, 200);
+  assert.equal((await admin('GET', '/api/admin/customers?q=boss')).data.customers.length, 2);
 });
 
 test('changes from another site are refused', async () => {

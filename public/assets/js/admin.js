@@ -168,12 +168,12 @@
       gate(`<h1>Create the first admin</h1><p>You do this once. The setup key is the <code>ADMIN_SETUP_KEY</code> you saved in Vercel.</p>
         ${state.hasKey ? '' : '<p class="error">ADMIN_SETUP_KEY is not set in Vercel yet. Add it, redeploy and reload this page.</p>'}
         <form>${field('key', 'Setup key', '', { type: 'password', attrs: 'required autocomplete="off"' })}${field('name', 'Your name', '', { attrs: 'required' })}
-        ${field('phone', 'Mobile number', '', { type: 'tel', attrs: 'required autocomplete="username" placeholder="01XXXXXXXXX"' })}
+        ${field('login', 'Email or mobile number', '', { attrs: 'required autocomplete="username"' })}
         ${field('password', 'Password (at least 8 characters)', '', { type: 'password', attrs: 'required minlength="8" autocomplete="new-password"' })}<button class="btn main">Create admin</button></form>`);
       gateForm('/admin/setup', enter);
     } else if (!state.user) {
-      gate(`<h1>SAKAN Admin</h1><p class="soft">Sign in with your admin number.</p>
-        <form>${field('phone', 'Mobile number', '', { type: 'tel', attrs: 'required autocomplete="username"' })}${field('password', 'Password', '', { type: 'password', attrs: 'required autocomplete="current-password"' })}<button class="btn main">Sign in</button></form>`);
+      gate(`<h1>SAKAN Admin</h1><p class="soft">Sign in with your admin account.</p>
+        <form>${field('login', 'Email or mobile number', '', { attrs: 'required autocomplete="username"' })}${field('password', 'Password', '', { type: 'password', attrs: 'required autocomplete="current-password"' })}<button class="btn main">Sign in</button></form>`);
       gateForm('/admin/login', enter);
     } else enter(state.user);
   }
@@ -664,11 +664,11 @@
     dialog.showModal();
   }
   VIEWS.customers = async (main) => {
-    main.innerHTML = `${head('Customers', '<button type="button" class="btn" data-add-admin>Add admin</button>')}<div class="filters"><input class="input" type="search" placeholder="Name or mobile" aria-label="Search customers"></div><div data-list></div>`;
+    main.innerHTML = `${head('Customers', '<button type="button" class="btn" data-add-admin>Add admin</button>')}<div class="filters"><input class="input" type="search" placeholder="Name, mobile or email" aria-label="Search customers"></div><div data-list></div>`;
     let people = [];
     const load = async () => {
       people = (await api('GET', `/admin/customers?${new URLSearchParams({ q: $('[type="search"]', main).value })}`)).customers;
-      $('[data-list]', main).innerHTML = people.length ? `<div class="table-wrap"><table class="cards"><thead><tr><th>Name</th><th>Address</th><th class="right">Orders</th><th></th></tr></thead><tbody>${people.map((u) => `<tr data-id="${u.id}"><td><b>${esc(u.name)}</b> ${u.role === 'admin' ? '<span class="status confirmed">Admin</span>' : ''}<br><small class="num">${esc(u.phone)}${u.email ? ` · ${esc(u.email)}` : ''}</small></td><td><small>${esc(u.address)}</small></td>
+      $('[data-list]', main).innerHTML = people.length ? `<div class="table-wrap"><table class="cards"><thead><tr><th>Name</th><th>Address</th><th class="right">Orders</th><th></th></tr></thead><tbody>${people.map((u) => `<tr data-id="${u.id}"><td><b>${esc(u.name)}</b> ${u.role === 'admin' ? '<span class="status confirmed">Admin</span>' : ''}<br><small class="num">${[u.phone, u.email].filter(Boolean).map(esc).join(' · ')}</small></td><td><small>${esc(u.address)}</small></td>
         <td class="right num">${u.role === 'admin' ? '' : `${u.orders}<br><small>${taka(u.spent)}</small>`}</td><td class="right">${u.id === me.id ? '<small>You</small>' : '<button class="btn small" data-reset>New password</button> <button class="btn small danger" data-delete>Delete</button>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="table-wrap empty">No accounts match. Guests who order without an account are under Orders.</div>';
     };
     let wait;
@@ -677,7 +677,7 @@
       const user = people.find((u) => u.id === Number(event.target.closest('tr')?.dataset.id));
       if (event.target.closest('[data-reset]')) ask(`New password for ${esc(user.name)}`, field('password', 'Password (at least 8 characters)', '', { attrs: 'required minlength="8" autocomplete="off"', hint: 'Tell the customer yourself. They are signed out everywhere.' }), 'Set password', async (v) => { await api('PUT', `/admin/customers/${user.id}/password`, v); toast('Password changed'); });
       if (event.target.closest('[data-delete]') && confirm(`Delete the account of ${user.name}? Their orders stay.`)) run(event.target, async () => { await api('DELETE', `/admin/customers/${user.id}`); await load(); toast('Account deleted'); });
-      if (event.target.closest('[data-add-admin]')) ask('Add admin', '<p class="soft" style="margin:0">An admin can see every order and change everything here.</p>' + field('name', 'Name', '', { attrs: 'required' }) + field('phone', 'Mobile number', '', { type: 'tel', attrs: 'required' }) + field('password', 'Password (at least 8 characters)', '', { attrs: 'required minlength="8" autocomplete="off"' }), 'Add admin', async (v) => { await api('POST', '/admin/admins', v); await load(); toast('Admin added'); });
+      if (event.target.closest('[data-add-admin]')) ask('Add admin', '<p class="soft" style="margin:0">An admin can see every order and change everything here.</p>' + field('name', 'Name', '', { attrs: 'required' }) + field('login', 'Email or mobile number', '', { attrs: 'required' }) + field('password', 'Password (at least 8 characters)', '', { attrs: 'required minlength="8" autocomplete="off"' }), 'Add admin', async (v) => { await api('POST', '/admin/admins', v); await load(); toast('Admin added'); });
     });
     await load();
   };

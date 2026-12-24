@@ -10,10 +10,13 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "node-html-parser": "^9.0.23",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32"
   }
 }

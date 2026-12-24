@@ -76,7 +76,7 @@
           ${field('address', 'Delivery address', 'maxlength="500" autocomplete="street-address"', user.address)}
           <div class="form-field"><label for="ac-zone">Delivery area</label><select class="select-field" id="ac-zone" name="zone">
             <option value="dhaka">Inside Dhaka</option><option value="outside" ${user.zone === 'outside' ? 'selected' : ''}>Outside Dhaka</option></select></div>
-          <p class="account-help">Sign-in number: <span class="num">${esc(user.phone)}</span></p>
+          <p class="account-help">Sign in with: <span class="num">${esc(user.phone || user.email)}</span></p>
           ${problem}<button class="btn btn-primary" type="submit">Save details</button></form></section>
         <section class="account-panel"><h2>Change password</h2><form data-form="password">
           ${field('current', 'Current password', 'required type="password" autocomplete="current-password"')}

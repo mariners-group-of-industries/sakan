@@ -14,11 +14,13 @@ npm run dev
 
 The local site keeps its own database in `.data/`. Delete that folder to start again. Run the tests with `npm test`.
 
+The live database is the Neon project `sakan`, linked with `neon link` and described in `neon.ts`. `neon deploy` writes its address to `.env.local`, which Git ignores. `npm run dev` does not read that file, so local work never touches real orders.
+
 ## Put it live on Vercel
 
 1. In the Vercel project open **Storage**, create a **Neon** Postgres database (Singapore) and connect it to the project. This sets `DATABASE_URL`.
 2. In **Settings → Environment Variables** add `ADMIN_SETUP_KEY`: a long secret only you know.
-3. Redeploy, open `/admin` and create the first admin with that key. The key works once.
+3. Redeploy, open `/admin` and create the first admin with that key and an email or mobile number. The key works once.
 4. In the admin panel open **Settings** and add the phone number, delivery charges and payment numbers.
 
 The tables and the first 40 products are created on the first visit. Until a database is connected the site shows those products and ordering stays closed.
