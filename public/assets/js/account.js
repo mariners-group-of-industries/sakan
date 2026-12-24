@@ -146,7 +146,7 @@
     root.innerHTML = `<div class="account-layout">
       <nav class="account-menu" aria-label="Your account">
         ${TABS.map(([key, label]) => `<button type="button" data-tab="${key}">${ICONS[key]}${label}</button>`).join('')}
-        ${user.role === 'admin' ? `<a class="btn-menu" href="/admin">${ICONS.admin}Admin panel</a>` : ''}
+        ${user.role !== 'customer' ? `<a class="btn-menu" href="/admin">${ICONS.admin}Admin panel</a>` : ''}
         <button type="button" data-signout>${ICONS.signout}Sign out</button>
       </nav><section class="account-panel"></section></div>`;
     showTab();

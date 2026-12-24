@@ -153,9 +153,9 @@ test('a device shows its own guest orders without a number, and nobody else sees
 test('every admin route is closed to customers and guests', async () => {
   const customer = visitor();
   await customer('POST', '/api/register', { ...rahim, phone: '01799999999' });
-  const routes = [['GET', 'summary'], ['GET', 'orders'], ['GET', 'orders/1'], ['PUT', 'orders/1'], ['DELETE', 'orders/1'], ['GET', 'products'], ['POST', 'products'], ['PUT', 'products/1'], ['PUT', 'products/order'], ['DELETE', 'products/1'],
+  const routes = [['GET', 'summary'], ['GET', 'stats'], ['GET', 'orders'], ['GET', 'orders/1'], ['PUT', 'orders/1'], ['DELETE', 'orders/1'], ['GET', 'products'], ['POST', 'products'], ['PUT', 'products/1'], ['PUT', 'products/order'], ['DELETE', 'products/1'],
     ['GET', 'categories'], ['POST', 'categories'], ['PUT', 'categories/x'], ['PUT', 'categories/order'], ['DELETE', 'categories/x'], ['POST', 'media'], ['GET', 'content'], ['PUT', 'content'], ['GET', 'settings'], ['PUT', 'settings'], ['GET', 'customers'],
-    ['POST', 'admins'], ['PUT', 'customers/1/password'], ['DELETE', 'customers/1'], ['GET', 'inquiries'], ['PUT', 'inquiries/1'], ['DELETE', 'inquiries/1']];
+    ['GET', 'team'], ['POST', 'team'], ['PUT', 'team/1'], ['PUT', 'team/1/password'], ['PUT', 'team/1/active'], ['DELETE', 'team/1'], ['GET', 'activity'], ['POST', 'orders'], ['POST', 'orders/1/email'], ['PUT', 'customers/1/password'], ['DELETE', 'customers/1'], ['GET', 'inquiries'], ['PUT', 'inquiries/1'], ['DELETE', 'inquiries/1']];
   for (const [method, path] of routes) {
     const body = method === 'GET' ? undefined : {};
     assert.equal((await customer(method, `/api/admin/${path}`, body)).status, 403, `${method} ${path}`);
@@ -169,13 +169,13 @@ test('an admin can sign in by email, a customer with the same email cannot', asy
   const customer = visitor();
   await customer('POST', '/api/register', { ...rahim, phone: '01788888888', email: address });
   assert.equal((await visitor()('POST', '/api/admin/login', { login: address, password: rahim.password })).status, 401);
-  assert.equal((await admin('POST', '/api/admin/admins', { name: 'Boss', login: address, password: 'boss password' })).status, 200);
-  assert.equal((await admin('POST', '/api/admin/admins', { name: 'Boss 2', login: address, password: 'boss password' })).status, 409);
+  assert.equal((await admin('POST', '/api/admin/team', { name: 'Boss', email: address, full: true, password: 'boss password' })).status, 200);
+  assert.equal((await admin('POST', '/api/admin/team', { name: 'Boss 2', email: address, full: true, password: 'boss password' })).status, 409);
   const boss = visitor();
   assert.equal((await boss('POST', '/api/admin/login', { login: address, password: rahim.password })).status, 401);
   assert.equal((await boss('POST', '/api/admin/login', { login: address, password: 'boss password' })).status, 200);
   assert.equal((await boss('GET', '/api/admin/summary')).status, 200);
-  assert.equal((await admin('GET', '/api/admin/customers?q=boss')).data.customers.length, 2);
+  assert.equal((await admin('GET', '/api/admin/customers?q=boss')).data.customers.length, 1, 'the team is not in the list of customers');
 });
 
 test('changes from another site are refused', async () => {
@@ -277,16 +277,29 @@ test('old addresses move to the new ones', async () => {
   assert.equal((await guest('GET', '/%E0%A4%A')).status < 500, true);
 });
 
-test('the dashboard adds up days and statuses, and leaves cancelled orders out of sales', async () => {
-  const { data } = await admin('GET', '/api/admin/summary');
+test('the dashboard adds up, in every range, and leaves cancelled orders out of sales', async () => {
   const add = (list) => list.reduce((a, b) => a + b, 0);
-  const { rows: [real] } = await db.query("select count(*)::int as n, count(*) filter (where status <> 'cancelled')::int as sold, coalesce(sum(total) filter (where status <> 'cancelled'), 0)::float8 as total from orders");
+  // Nine days back: outside the last 7 days, inside the 7 before them.
+  await db.query("update orders set created_at = now() - interval '9 days' where id = (select min(id) from orders where status <> 'cancelled')");
+  const { rows: [real] } = await db.query("select count(*)::int as n, count(*) filter (where status <> 'cancelled')::int as sold, coalesce(sum(total) filter (where status <> 'cancelled'), 0)::float8 as total, (select sum(i.price * i.qty)::float8 from order_items i join orders o on o.id = i.order_id where o.status <> 'cancelled') as items from orders");
   assert.ok(real.n > 0);
-  assert.equal(data.days.length, 30);
-  assert.equal(add(data.days.map((d) => d.orders)), real.sold);
-  assert.equal(add(data.days.map((d) => d.total)), real.total);
-  assert.equal(add(Object.values(data.statuses)), real.n);
-  assert.ok(data.recent.every((o) => o.photos.length));
+  for (const [range, bars] of [['30', 30], ['90', 13], ['365', 12]]) {
+    const { data } = await admin('GET', `/api/admin/stats?range=${range}`);
+    assert.equal(data.bars.length, bars, range);
+    assert.equal(add(data.bars.map((d) => d.orders)), real.sold, range);
+    assert.equal(add(data.bars.map((d) => d.sales)), real.total, range);
+    assert.equal(data.period.sales, real.total, range);
+    assert.equal(data.before.orders, 0, range);
+    assert.equal(add(Object.values(data.statuses)), real.n, range);
+    assert.equal(add(data.categories.map((c) => c.sales)), real.items, range);
+    assert.equal(add(data.woods.map((w) => w.sales)), real.items, range);
+  }
+  const week = (await admin('GET', '/api/admin/stats?range=7')).data;
+  assert.equal(week.bars.length, 7);
+  assert.equal(week.period.orders, real.sold - 1);
+  assert.equal(week.before.orders, 1);
+  assert.ok(week.latest.every((o) => o.photos.length));
+  assert.equal((await admin('GET', '/api/admin/stats?range=constructor')).data.range, '30');
 });
 
 test('the advance follows each product, and carrying is agreed later', async () => {
@@ -375,4 +388,79 @@ test('how to order follows the settings', async () => {
   assert.ok(!text.includes('<!--howto'));
   await save({ tutorial: { video: '' } });
   assert.ok(!(await guest('GET', '/contact')).text.includes('<iframe'));
+});
+
+test('staff can do only what was ticked for them, whatever they send', async () => {
+  const login = { email: 'staff@shop.example', password: 'staff password' };
+  const details = { name: 'Nadia', title: 'Order desk', email: login.email };
+  assert.equal((await admin('POST', '/api/admin/team', { ...details, password: login.password, permissions: { orders: [], nothing: ['view'] } })).status, 400, 'no access chosen');
+  const { data: { id } } = await admin('POST', '/api/admin/team', { ...details, password: login.password, permissions: { orders: ['edit'], nothing: ['view'] } });
+  const staff = visitor();
+  const { data: { user } } = await staff('POST', '/api/admin/login', { login: login.email, password: login.password });
+  assert.deepEqual([user.role, user.permissions], ['staff', { orders: ['view', 'edit'] }]);
+
+  const { orders } = (await staff('GET', '/api/admin/orders')).data;
+  const { order } = (await staff('GET', `/api/admin/orders/${orders[0].id}`)).data;
+  const url = `/api/admin/orders/${order.id}`;
+  const change = { ...order, status: 'shipped', discount: 100, advance: 0, advancePaid: !order.advancePaid, paid: !order.paid, items: order.items.map((i) => ({ id: i.id, qty: 1, price: 1 })) };
+  const saved = (await staff('PUT', url, change)).data.order;
+  assert.equal(saved.status, 'shipped');
+  for (const key of ['total', 'discount', 'advance', 'advancePaid', 'paid', 'items']) assert.deepEqual(saved[key], order[key], `${key} needs the permission for payments`);
+  assert.equal((await staff('GET', `/api/orders/${order.number}/invoice`)).status, 200);
+
+  // Every admin route except the few these permissions open, the team's own among them.
+  const open = new Set(['GET /admin/summary', 'GET /admin/orders', 'GET /admin/orders/:id', 'PUT /admin/orders/:id', 'POST /admin/orders/:id/email', 'GET /admin/state', 'POST /admin/setup', 'POST /admin/login']);
+  const { readFileSync } = await import('node:fs');
+  const routes = [...readFileSync(new URL('../lib/api.mjs', import.meta.url), 'utf8').matchAll(/^ {2}'((?:GET|POST|PUT|DELETE) \/admin[^']*)'/gm)].map((m) => m[1]);
+  assert.ok(routes.length > 35);
+  for (const route of routes.filter((r) => !open.has(r))) {
+    const [method, path] = route.split(' ');
+    assert.equal((await staff(method, `/api${path.replace(':id', id)}`, method === 'GET' ? undefined : { full: true, permissions: {}, active: true })).status, 403, route);
+  }
+  assert.equal((await admin('GET', '/api/admin/team')).data.team.find((p) => p.id === id).role, 'staff');
+
+  // A change of access counts from the next click.
+  const access = (permissions) => admin('PUT', `/api/admin/team/${id}`, { ...details, permissions });
+  assert.equal((await access({ products: ['edit'], rooms: ['edit'], orders: ['create'] })).status, 200);
+  assert.equal((await staff('PUT', url, change)).status, 403);
+  const settings = (await staff('GET', '/api/admin/settings')).data.settings;
+  assert.deepEqual(Object.keys(settings).sort(), ['advance', 'delivery', 'rooms', 'suites'], 'no payment numbers');
+  assert.equal((await staff('PUT', '/api/admin/settings', { settings: { suites: settings.suites } })).status, 200);
+  assert.equal((await staff('PUT', '/api/admin/settings', { settings: { suites: settings.suites, payment: { bkash: '01700000000' } } })).status, 403);
+  const [product] = (await staff('GET', '/api/admin/products')).data.products;
+  const edited = (await staff('PUT', `/api/admin/products/${product.id}`, { ...product, specTag: 'Edited by staff', teak: 1, advance: 0 })).data.product;
+  assert.deepEqual([edited.specTag, edited.teak, edited.advance], ['Edited by staff', product.teak, product.advance]);
+  assert.equal((await staff('DELETE', `/api/admin/products/${product.id}`, {})).status, 403);
+
+  // Everything they did is written down with their name.
+  const log = (await admin('GET', `/api/admin/activity?user=${id}`)).data.activity;
+  assert.ok(log.length >= 3 && log.every((a) => a.name === 'Nadia'));
+  assert.ok(log.some((a) => a.target.includes(order.number) && a.target.includes('now On the way')));
+});
+
+test('the owner can pause, reset and remove people, but not lock out the shop', async () => {
+  const { team } = (await admin('GET', '/api/admin/team')).data;
+  const person = team.find((p) => p.name === 'Nadia');
+  const owner = team.find((p) => p.name === 'Owner');
+  assert.ok(person.signedInAt && !('password_hash' in person));
+  const staff = visitor();
+  const enter = (password) => staff('POST', '/api/admin/login', { login: person.email, password });
+  assert.equal((await enter('staff password')).status, 200);
+  assert.equal((await admin('PUT', `/api/admin/team/${person.id}/active`, { active: false })).status, 200);
+  assert.equal((await staff('GET', '/api/admin/summary')).status, 401, 'signed out at once');
+  assert.equal((await enter('staff password')).status, 403);
+  await admin('PUT', `/api/admin/team/${person.id}/active`, { active: true });
+  await admin('PUT', `/api/admin/team/${person.id}/password`, { password: 'another password' });
+  assert.equal((await enter('staff password')).status, 401);
+  assert.equal((await enter('another password')).status, 200);
+  assert.equal((await staff('PUT', '/api/me', { name: 'Nadia', email: '' })).status, 400, 'the email is how they sign in');
+  assert.equal((await admin('DELETE', `/api/admin/customers/${person.id}`, {})).status, 200);
+  assert.equal((await staff('GET', '/api/admin/summary')).status, 200, 'the customer page can’t remove a colleague');
+  assert.equal((await admin('DELETE', `/api/admin/team/${person.id}`, {})).status, 200);
+  assert.equal((await staff('GET', '/api/admin/summary')).status, 401);
+
+  assert.equal((await admin('PUT', `/api/admin/team/${owner.id}/active`, { active: false })).status, 400);
+  assert.equal((await admin('DELETE', `/api/admin/team/${owner.id}`, {})).status, 400);
+  assert.equal((await admin('PUT', `/api/admin/team/${owner.id}`, { name: 'Owner', phone: owner.phone, permissions: { orders: ['view'] } })).status, 200);
+  assert.equal((await admin('GET', '/api/admin/team')).data.team.find((p) => p.id === owner.id).role, 'admin', 'the owner keeps full access');
 });
