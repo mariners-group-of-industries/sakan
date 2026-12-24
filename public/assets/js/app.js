@@ -165,6 +165,10 @@
         <button type="button" class="btn btn-ghost btn-sm" style="color: var(--ink-on-dark-muted);" id="clearCompareBtn">Clear</button>
       </div>
 
+      <button type="button" class="to-top" id="toTop" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m6 11 6-6 6 6"></path></svg>
+      </button>
+
       <dialog id="quickViewDialog" class="modal-dialog" closedby="any" aria-labelledby="qvTitle">
         <div class="modal-header">
           <h2 class="modal-title" id="qvTitle">Product Details</h2>
@@ -1461,7 +1465,17 @@
      ========================================================================== */
   function initEvents() {
     const header = $('#siteHeader');
-    window.addEventListener('scroll', () => header?.classList.toggle('is-scrolled', window.scrollY > 12), { passive: true });
+    const toTop = $('#toTop');
+    const onScroll = () => {
+      header?.classList.toggle('is-scrolled', window.scrollY > 12);
+      toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', (event) => {
+      window.scrollTo({ top: 0 }); // Smooth, unless the visitor asked for less motion: see html in style.css.
+      if (!event.detail) $('a', header)?.focus({ preventScroll: true }); // The keyboard goes up too.
+    });
 
     document.addEventListener('click', (e) => {
       const target = e.target;

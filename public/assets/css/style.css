@@ -868,6 +868,34 @@ a {
   display: none;
 }
 
+/* Back to top, once a whole screen has been scrolled */
+.to-top {
+  position: fixed;
+  right: max(var(--sp-5), env(safe-area-inset-right));
+  bottom: calc(var(--sp-5) + env(safe-area-inset-bottom));
+  z-index: 34;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 12px;
+  transition: opacity var(--dur-base) var(--ease), translate var(--dur-base) var(--ease), visibility var(--dur-base), background-color var(--dur-fast), color var(--dur-fast);
+}
+.to-top.is-visible { opacity: 1; visibility: visible; translate: none; }
+.to-top svg { width: 21px; height: 21px; stroke-width: 1.8; }
+@media (hover: hover) { .to-top:hover { background: var(--accent); color: #fff; } }
+.footer-bottom { padding-right: 60px; } /* the button never covers the last line */
+@media (max-width: 900px) { .compare-tray:not([hidden]) ~ .to-top { bottom: 112px; } }
+
 .compare-tray-items {
   display: flex;
   align-items: center;
@@ -901,6 +929,15 @@ a {
 
 /* No waiting for a double tap. */
 a, button, input, select, label, summary { touch-action: manipulation; }
+
+/* On a phone or tablet the names share the first row and the buttons the second. */
+@media (max-width: 860px) {
+  .compare-tray { left: 12px; right: 12px; bottom: 12px; transform: none; display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 12px; }
+  .compare-tray-items { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .compare-chip { justify-content: space-between; min-width: 0; max-width: none; }
+  .compare-chip button { flex: none; padding: 6px 4px; }
+  .compare-tray:not([hidden]) ~ .to-top { bottom: 136px; }
+}
 
 dialog:modal {
   overscroll-behavior: contain;
