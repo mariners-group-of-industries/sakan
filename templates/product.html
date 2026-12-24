@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--head-->
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192x192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=9">
+  <link rel="stylesheet" href="/assets/css/shop.css?v=1">
+  <link rel="stylesheet" href="/assets/css/catalog.css?v=2">
+  <link rel="stylesheet" href="/assets/css/product.css?v=9">
+</head>
+<body data-page="product">
+
+<!--header-->
+
+  <main>
+    <!-- Product Model Switcher Bar -->
+    <div class="pdp-topbar">
+      <div class="container pdp-topbar-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb" id="pdpBreadcrumb"></nav>
+        <div class="pdp-pager" id="pdpPager"></div>
+      </div>
+    </div>
+
+    <!-- Main Flagship Product Stage -->
+    <section class="section section--compact">
+      <div class="container">
+        <div class="pdp-layout" id="pdpRoot">
+        </div>
+      </div>
+    </section>
+
+    <!-- Related & Complementary Solid Wood Pieces -->
+    <section class="section section--subtle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p data-e="product.1" class="section-kicker">Curated Pairing</p>
+            <h2 data-no-edit class="section-title" id="pdpRelatedTitle">More From This Collection</h2>
+          </div>
+          <a data-e="product.3" href="/collection" class="btn btn-secondary">Browse All {{count}} Pieces →</a>
+        </div>
+        <div class="product-grid" id="pdpRelatedGrid">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native <dialog> Full-Res Image Lightbox -->
+  <dialog id="pdpLightbox" class="modal-dialog pdp-lightbox" closedby="any" aria-label="Enlarged product photograph">
+    <div class="modal-header">
+      <h2 data-no-edit class="modal-title" id="pdpLightboxTitle">Studio View</h2>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" value="close" aria-label="Close enlarged view" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body" style="padding:16px; background:var(--bg-subtle);">
+      <img id="pdpLightboxImg" src="" alt="" style="width:100%; max-height:76svh; object-fit:contain; border-radius:var(--radius-card);">
+    </div>
+  </dialog>
+
+<!--footer-->
+
+  <script src="/store.js"></script>
+  <script src="/assets/js/app.js?v=16"></script>
+</body>
+</html>

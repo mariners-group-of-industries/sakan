@@ -1,0 +1,83 @@
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <p class="topbar-note">
+        <strong data-e="header.1">SAKAN INDUSTRIES LIMITED</strong>
+        <span aria-hidden="true">·</span>
+        <span data-e="header.2">100% Kiln-Seasoned Mahogany &amp; Segun · Handcrafted Solid Wood Furniture</span>
+      </p>
+      <div class="topbar-controls">
+        <span style="color: var(--ink-on-dark-muted);">Default Wood:</span>
+        <div class="segmented-mini" role="group" aria-label="Default wood selection">
+          <button type="button" data-global-wood="mahogany" aria-pressed="true">
+            <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+            <span>Mahogany</span>
+          </button>
+          <button type="button" data-global-wood="teak" aria-pressed="false">
+            <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+            <span>Segun</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="/" class="brand-link" aria-label="SAKAN Industries Limited Home">
+        <img data-e="header.3" src="/assets/images/sakan-logo.webp" alt="SAKAN Industries Limited" class="brand-logo" width="136" height="108">
+        <span class="brand-meta">
+          <span data-e="header.4" class="brand-meta-title">SAKAN Industries</span>
+          <span data-e="header.5" class="brand-meta-sub">Solid Wood Craft</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a data-e="header.6" href="/" class="nav-link">Home</a>
+        <a data-e="header.7" href="/categories" class="nav-link">Categories</a>
+        <a data-e="header.8" href="/collection" class="nav-link">Collection ({{count}})</a>
+        <a data-e="header.9" href="/room-view" class="nav-link">Shop the Room</a>
+        <a data-e="header.10" href="/wood-guide" class="nav-link">Wood Guide</a>
+        <a data-e="header.11" href="/contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search furniture">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="wishlistFilterHeaderBtn" aria-label="Saved wishlist items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span data-no-edit class="badge-count" id="wishlistBadge" data-empty="true">0</span>
+        </button>
+
+        <a href="/account" class="icon-btn" id="accountLink" aria-label="Your account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </a>
+
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping cart" aria-controls="cartDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span data-no-edit class="badge-count" id="cartBadge" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="openMobileNavBtn" aria-label="Open menu" aria-controls="mobileNavDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>

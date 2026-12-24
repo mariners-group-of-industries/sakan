@@ -1,9 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
+  "framework": null,
+  "outputDirectory": "public",
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/timber-guide", "destination": "/wood-guide", "permanent": true }
+  "regions": ["sin1"],
+  "functions": {
+    "api/index.mjs": { "includeFiles": "{templates,lib}/**", "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "headers": [
+    {
+      "source": "/assets/images/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }]
+    }
   ]
 }

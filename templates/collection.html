@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--head-->
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192x192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=9">
+  <link rel="stylesheet" href="/assets/css/shop.css?v=1">
+  <link rel="stylesheet" href="/assets/css/catalog.css?v=2">
+</head>
+<body data-page="collection">
+
+<!--header-->
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero-inner">
+          <div>
+            <h1 class="page-hero-title" id="collectionHeading"></h1>
+            <p class="page-hero-intro" id="collectionIntro"></p>
+          </div>
+          <div class="wood-toggle-pill" role="group" aria-label="Switch wood across catalog">
+            <button type="button" data-global-wood="mahogany" aria-pressed="true">
+              <span class="wood-dot wood-dot--mahogany" aria-hidden="true"></span>
+              <span data-e="collection.1">Mahogany Wood</span>
+            </button>
+            <button type="button" data-global-wood="teak" aria-pressed="false">
+              <span class="wood-dot wood-dot--teak" aria-hidden="true"></span>
+              <span data-e="collection.2">Segun</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--compact">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div class="tablist-wrap">
+            <div class="category-tablist" id="categoryTablist" role="tablist" focusgroup="tablist nomemory" aria-label="Furniture categories">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+
+          <div class="catalog-filters">
+            <div class="filter-left">
+              <div class="search-inline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <label data-e="collection.3" for="catalogSearchInput" class="sr-only">Search collection</label>
+                <input type="search" id="catalogSearchInput" class="input-field" placeholder="Search bed, sofa, desk, door, or model no...">
+              </div>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="wishlistOnlyBtn" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <span data-e="collection.4">Saved Wishlist</span>
+              </button>
+            </div>
+
+            <div class="filter-right">
+              <span class="results-summary num" id="catalogCountText"></span>
+              <label data-e="collection.5" for="catalogSortSelect" class="sr-only">Sort products</label>
+              <select id="catalogSortSelect" class="select-field">
+                <option value="serial">Serial Order</option>
+                <option value="featured">Featured Designs</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalogPanel" role="tabpanel" aria-labelledby="tab-all">
+          <div class="product-grid" id="productGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<!--footer-->
+
+  <script src="/store.js"></script>
+  <script src="/assets/js/app.js?v=16"></script>
+</body>
+</html>

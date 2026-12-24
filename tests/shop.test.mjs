@@ -1,0 +1,226 @@
+/** Runs the real server against an in-memory Postgres. Run: npm test */
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+
+process.env.ADMIN_SETUP_KEY = 'test-setup-key';
+delete process.env.DATABASE_URL;
+delete process.env.POSTGRES_URL;
+const { default: handler } = await import('../lib/server.mjs');
+const { localDatabase } = await import('../scripts/local-db.mjs');
+
+const server = http.createServer(handler);
+let base;
+let db;
+let address = 1;
+/** A browser with its own cookie and network address. */
+function visitor() {
+  let cookie = '';
+  const ip = `10.0.0.${(address += 1)}`;
+  return async (method, path, body, headers = {}) => {
+    const response = await fetch(base + path, {
+      method, redirect: 'manual', body: body && JSON.stringify(body),
+      headers: { 'x-real-ip': ip, ...(cookie && { cookie }), ...(method !== 'GET' && { origin: base, 'content-type': 'application/json' }), ...headers }
+    });
+    const set = response.headers.get('set-cookie');
+    if (set) cookie = set.split(';')[0];
+    const text = await response.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch { /* a page */ }
+    return { status: response.status, headers: response.headers, text, data, cookie: set };
+  };
+}
+const guest = visitor();
+const admin = visitor();
+const rahim = { name: 'Rahim Uddin', phone: '+880 1712-345678', password: 'long password' };
+const checkout = (extra = {}) => ({ clientKey: crypto.randomUUID(), name: 'Karim', phone: '01812345678', address: 'House 1, Dhaka', zone: 'dhaka', payment: 'cod', items: [{ id: 1, wood: 'teak', qty: 2 }], ...extra });
+const priceOf = async (id, wood) => Number((await db.query(`select ${wood} as p from products where id = $1`, [id])).rows[0].p);
+
+before(async () => {
+  await new Promise((resolve) => server.listen(0, resolve));
+  base = `http://localhost:${server.address().port}`;
+});
+after(async () => { server.close(); await db?.close(); });
+
+test('without a database the site still shows the catalogue and refuses orders', async () => {
+  for (const path of ['/', '/collection', '/product/king-size-bed', '/store.js', '/sitemap.xml']) {
+    const { status } = await guest('GET', path);
+    assert.ok([200, 404].includes(status), path);
+  }
+  assert.match((await guest('GET', '/store.js')).text, /"ordering":false/);
+  assert.equal((await guest('GET', '/api/me')).data.user, null);
+  assert.equal((await guest('POST', '/api/orders', checkout())).status, 503);
+  assert.equal((await guest('GET', '/api/admin/orders')).status, 401);
+  db = await localDatabase();
+});
+
+test('the first admin needs the setup key, and there is only one setup', async () => {
+  const body = { name: 'Owner', phone: '01911111111', password: 'admin password' };
+  assert.equal((await guest('POST', '/api/admin/setup', { ...body, key: 'wrong' })).status, 403);
+  assert.equal((await admin('POST', '/api/admin/setup', { ...body, key: 'test-setup-key' })).status, 200);
+  assert.equal((await guest('POST', '/api/admin/setup', { ...body, phone: '01911111112', key: 'test-setup-key' })).status, 409);
+  assert.equal((await admin('GET', '/api/admin/state')).data.user.role, 'admin');
+});
+
+test('a guest can order, and the server sets the price', async () => {
+  const unit = await priceOf(1, 'teak');
+  assert.equal((await guest('POST', '/api/orders', checkout({ expectedSubtotal: 1, items: [{ id: 1, wood: 'teak', qty: 2, price: 1 }] }))).status, 409);
+  const body = checkout({ expectedSubtotal: unit * 2 });
+  const { status, data } = await guest('POST', '/api/orders', body);
+  assert.equal(status, 200);
+  assert.equal(data.order.total, unit * 2);
+  assert.equal(data.order.delivery, null);
+  assert.equal('adminNote' in data.order, false);
+  const again = await guest('POST', '/api/orders', body);
+  assert.equal(again.data.order.number, data.order.number, 'the same checkout makes one order');
+  const both = checkout({ expectedSubtotal: unit * 2 });
+  const [a, b] = await Promise.all([guest('POST', '/api/orders', both), guest('POST', '/api/orders', both)]);
+  assert.equal(a.data.order.number, b.data.order.number);
+  assert.equal((await guest('POST', '/api/orders/track', { number: data.order.number, phone: '01812345678' })).status, 200);
+  assert.equal((await guest('POST', '/api/orders/track', { number: data.order.number, phone: '01812345679' })).status, 404);
+});
+
+test('bad orders are refused', async () => {
+  const unit = await priceOf(1, 'teak');
+  const send = async (extra) => (await visitor()('POST', '/api/orders', checkout({ expectedSubtotal: unit * 2, ...extra }))).status;
+  assert.equal(await send({ phone: '123' }), 400);
+  assert.equal(await send({ items: [] }), 400);
+  assert.equal(await send({ items: [{ id: 1, wood: 'teak', qty: -2 }] }), 400);
+  assert.equal(await send({ items: [{ id: 9999, wood: 'teak', qty: 1 }] }), 409);
+  assert.equal(await send({ payment: 'bkash', paymentRef: 'X' }), 400);
+  assert.equal(await send({ name: '' }), 400);
+});
+
+test('customers see only their own orders', async () => {
+  const a = visitor();
+  const b = visitor();
+  const made = await a('POST', '/api/register', rahim);
+  assert.equal(made.data.user.phone, '01712345678');
+  assert.match(made.cookie, /HttpOnly; SameSite=Lax/);
+  assert.equal((await b('POST', '/api/register', { ...rahim, phone: '01712345679' })).status, 200);
+  assert.equal((await b('POST', '/api/register', rahim)).status, 409);
+  await a('POST', '/api/orders', checkout({ expectedSubtotal: (await priceOf(1, 'teak')) * 2 }));
+  assert.equal((await a('GET', '/api/my/orders')).data.orders.length, 1);
+  assert.equal((await b('GET', '/api/my/orders')).data.orders.length, 0);
+  assert.equal((await guest('GET', '/api/my/orders')).status, 401);
+  assert.equal((await a('POST', '/api/me/password', { current: 'nope nope', next: 'another password' })).status, 400);
+  assert.equal((await a('POST', '/api/me/password', { current: rahim.password, next: 'another password' })).status, 200);
+  assert.equal((await a('GET', '/api/me')).data.user.name, rahim.name);
+  await a('POST', '/api/logout', {});
+  assert.equal((await a('GET', '/api/me')).data.user, null);
+  assert.equal((await a('POST', '/api/login', { phone: rahim.phone, password: rahim.password })).status, 401);
+  assert.equal((await a('POST', '/api/login', { phone: rahim.phone, password: 'another password' })).status, 200);
+});
+
+test('every admin route is closed to customers and guests', async () => {
+  const customer = visitor();
+  await customer('POST', '/api/register', { ...rahim, phone: '01799999999' });
+  const routes = [['GET', 'summary'], ['GET', 'orders'], ['GET', 'orders/1'], ['PUT', 'orders/1'], ['DELETE', 'orders/1'], ['GET', 'products'], ['POST', 'products'], ['PUT', 'products/1'], ['PUT', 'products/order'], ['DELETE', 'products/1'],
+    ['GET', 'categories'], ['POST', 'categories'], ['PUT', 'categories/x'], ['PUT', 'categories/order'], ['DELETE', 'categories/x'], ['POST', 'media'], ['GET', 'content'], ['PUT', 'content'], ['GET', 'settings'], ['PUT', 'settings'], ['GET', 'customers'],
+    ['POST', 'admins'], ['PUT', 'customers/1/password'], ['DELETE', 'customers/1'], ['GET', 'inquiries'], ['PUT', 'inquiries/1'], ['DELETE', 'inquiries/1']];
+  for (const [method, path] of routes) {
+    const body = method === 'GET' ? undefined : {};
+    assert.equal((await customer(method, `/api/admin/${path}`, body)).status, 403, `${method} ${path}`);
+    assert.equal((await visitor()(method, `/api/admin/${path}`, body)).status, 401, `${method} ${path}`);
+  }
+  assert.equal((await customer('POST', '/api/admin/login', { phone: '01799999999', password: rahim.password })).status, 401);
+});
+
+test('changes from another site are refused', async () => {
+  assert.equal((await admin('PUT', '/api/admin/settings', { settings: {} }, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await admin('PUT', '/api/admin/settings', { settings: {} }, { 'content-type': 'text/plain' })).status, 415);
+});
+
+test('guessing a password is stopped', async () => {
+  const thief = visitor();
+  let last;
+  for (let i = 0; i < 9; i += 1) last = (await thief('POST', '/api/login', { phone: '01911111111', password: `guess ${i}` })).status;
+  assert.equal(last, 429);
+});
+
+test('the admin can edit orders, and totals follow', async () => {
+  const { orders } = (await admin('GET', '/api/admin/orders?q=karim')).data;
+  assert.ok(orders.length >= 2);
+  const { order } = (await admin('GET', `/api/admin/orders/${orders[0].id}`)).data;
+  const edit = { ...order, status: 'confirmed', paid: true, delivery: 1500, discount: 500, adminNote: 'secret', items: [{ id: order.items[0].id, qty: 1, price: 10000 }] };
+  const saved = await admin('PUT', `/api/admin/orders/${order.id}`, edit);
+  assert.equal(saved.data.order.total, 11000);
+  const tracked = await guest('POST', '/api/orders/track', { number: order.number, phone: order.phone });
+  assert.equal(tracked.data.order.status, 'confirmed');
+  assert.doesNotMatch(tracked.text, /secret/);
+  assert.equal((await admin('PUT', `/api/admin/orders/${order.id}`, { ...edit, discount: 99999 })).status, 400);
+  assert.equal((await admin('GET', `/api/admin/orders/${order.id}`)).data.order.total, 11000, 'a refused edit changes nothing');
+  assert.equal((await admin('GET', '/api/admin/summary')).status, 200);
+});
+
+test('products, photos and categories show on the site', async () => {
+  const pixel = `data:image/png;base64,${Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082', 'hex').toString('base64')}`;
+  const { data: { url } } = await admin('POST', '/api/admin/media', { name: 'a.png', full: pixel, small: pixel });
+  const photo = await guest('GET', url);
+  assert.equal(photo.headers.get('content-type'), 'image/png');
+  assert.equal((await guest('GET', url.replace('.webp', '-sm.webp'))).status, 200);
+  assert.equal((await admin('POST', '/api/admin/media', { full: `data:image/png;base64,${Buffer.from('<script>').toString('base64')}`, small: pixel })).status, 400);
+
+  await admin('POST', '/api/admin/categories', { label: 'Garden & Patio', intro: 'Outdoor pieces.', image: url });
+  const made = await admin('POST', '/api/admin/products', { name: 'Garden <b>Bench</b> 60"', category: 'garden-and-patio', mahogany: 5000, teak: 9000.5, image: url, gallery: [url] });
+  assert.equal(made.status, 200, made.text);
+  const { product } = made.data;
+  assert.equal(product.name, 'Garden bBench/b 60″');
+  const page = await guest('GET', `/product/${product.slug}`);
+  assert.match(page.text, /application\/ld\+json/);
+  assert.match(page.text, /৳9,000.50/);
+  assert.match((await guest('GET', '/collection/garden-and-patio')).text, new RegExp(product.slug));
+  assert.match((await guest('GET', '/sitemap.xml')).text, new RegExp(product.slug));
+  assert.equal((await admin('DELETE', '/api/admin/categories/garden-and-patio', {})).status, 409);
+
+  assert.equal((await admin('PUT', `/api/admin/products/${product.id}`, { ...product, inStock: false })).status, 200);
+  assert.match((await guest('GET', `/product/${product.slug}`)).text, /OutOfStock/);
+  const order = checkout({ items: [{ id: product.id, wood: 'mahogany', qty: 1 }], expectedSubtotal: 5000 });
+  assert.equal((await guest('POST', '/api/orders', order)).status, 409);
+  await admin('PUT', `/api/admin/products/${product.id}`, { ...product, active: false });
+  assert.equal((await guest('GET', `/product/${product.slug}`)).status, 404);
+  assert.equal((await admin('PUT', '/api/admin/products/order', { ids: [2, 1] })).status, 200);
+  assert.equal((await admin('DELETE', `/api/admin/products/${product.id}`, {})).status, 200);
+  assert.equal((await admin('DELETE', '/api/admin/categories/garden-and-patio', {})).status, 200);
+});
+
+test('page text is escaped, and the original comes back', async () => {
+  const { pages } = (await admin('GET', '/api/admin/content')).data;
+  const field = pages.find((p) => p.page === 'home').fields.find((f) => f.type === 'text');
+  const before = (await guest('GET', '/')).text;
+  await admin('PUT', '/api/admin/content', { changes: { [field.key]: 'New <script>alert(1)</script> text' } });
+  const page = (await guest('GET', '/')).text;
+  assert.match(page, /New &lt;script&gt;alert\(1\)&lt;\/script&gt; text/);
+  await admin('PUT', '/api/admin/content', { changes: { [field.key]: null } });
+  assert.equal((await guest('GET', '/')).text, before);
+  assert.equal((await admin('PUT', '/api/admin/content', { changes: { nonsense: 'x' } })).status, 400);
+});
+
+test('settings reach the shop, and bKash needs a transaction ID', async () => {
+  const { settings } = (await admin('GET', '/api/admin/settings')).data;
+  const saved = await admin('PUT', '/api/admin/settings', { settings: { ...settings, delivery: { dhaka: '1000', outside: '' }, payment: { cod: true, bkash: '01711111111' }, contact: { phone: '01711111111' }, offer: { enabled: false, percent: 20 } } });
+  assert.equal(saved.status, 200, saved.text);
+  assert.match((await guest('GET', '/contact')).text, /tel:01711111111/);
+  const unit = await priceOf(2, 'mahogany');
+  const order = (extra) => visitor()('POST', '/api/orders', checkout({ items: [{ id: 2, wood: 'mahogany', qty: 1 }], expectedSubtotal: unit, payment: 'bkash', ...extra }));
+  assert.equal((await order({})).status, 400);
+  const paid = await order({ paymentRef: 'TX123' });
+  assert.equal(paid.data.order.total, unit + 1000);
+  assert.equal((await admin('PUT', '/api/admin/settings', { settings: { payment: {} } })).status, 400);
+});
+
+test('messages reach the admin', async () => {
+  assert.equal((await guest('POST', '/api/inquiries', { name: 'Mina', phone: '০১৭১২৩৪৫৬৭৮', message: 'Custom door' })).status, 200);
+  const { inquiries } = (await admin('GET', '/api/admin/inquiries')).data;
+  assert.equal(inquiries[0].phone, '01712345678');
+});
+
+test('old addresses move to the new ones', async () => {
+  for (const [from, to] of [['/index.html', '/'], ['/timber-guide', '/wood-guide'], ['/timber-guide.html', '/timber-guide'], ['/collection?category=bedroom', '/collection/bedroom'], ['/product', '/collection'], ['/home', '/']]) {
+    const { status, headers } = await guest('GET', from);
+    assert.equal(status, 308, from);
+    assert.equal(headers.get('location'), to);
+  }
+  assert.match((await guest('GET', '/.//evil.example/x.html')).headers.get('location'), /^\/[^/]/, 'never to another site');
+  assert.equal((await guest('GET', '/%E0%A4%A')).status < 500, true);
+});
