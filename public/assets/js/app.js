@@ -1080,7 +1080,7 @@
           <p>Thank you, ${escapeHtml(order.name)}. We have your order and will call <strong class="num">${escapeHtml(order.phone)}</strong> to confirm it.</p>
           <p class="order-number"><small>Order number</small><strong class="num">${escapeHtml(order.number)}</strong></p>
           <p>Total ${order.delivery === null ? 'before delivery' : ''} <strong class="num">${formatTaka(order.total)}</strong> · ${PAYMENTS[order.payment]}</p>
-          <p class="order-hint">Keep this number. With it and your mobile number you can check the order any time.</p>
+          <p class="order-hint">${state.user ? 'You can follow this order in your account any time.' : 'You can follow this order on this device any time. On another device, use this number and your mobile number.'}</p>
           <div class="order-actions"><a class="btn btn-primary" href="${state.user ? '/account' : `/account?order=${encodeURIComponent(order.number)}#track`}">See order status</a>
           <button type="button" class="btn btn-secondary" id="copyOrderBtn" data-number="${escapeHtml(order.number)}">Copy number</button></div>
         </div>`;

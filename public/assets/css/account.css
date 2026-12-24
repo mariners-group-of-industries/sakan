@@ -43,7 +43,15 @@
 .track-form { grid-template-columns: 1fr 1fr auto; align-items: end; }
 .track-form .btn { min-height: 50px; }
 .track-form .form-error { grid-column: 1 / -1; }
-.track-result:not(:empty) { margin-top: 24px; }
+.track-more > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 14px; padding: 8px clamp(16px, 2vw, 24px); border: 1px solid var(--border-medium); border-radius: var(--radius-panel); font-weight: 600; list-style: none; cursor: pointer; }
+.track-more > summary[hidden] { display: none; }
+.track-more > summary::-webkit-details-marker { display: none; }
+.track-more > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.track-more > summary svg:last-child { margin-left: auto; transition: rotate var(--dur-base) var(--ease); }
+.track-more[open] > summary svg:last-child { rotate: 180deg; }
+.track-more[open] > summary:not([hidden]) { margin-bottom: 18px; }
+.track-kept { margin-top: 12px; }
+.track-kept button { padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Signed in: photo band, then a menu beside the content */
 [data-state="user"] .account-photo { display: flex; align-items: flex-end; min-height: clamp(220px, 30vw, 340px); }
@@ -87,7 +95,7 @@
 .order-steps li::before { content: ''; position: absolute; top: 12px; right: 50%; width: 100%; height: 2px; background: var(--bg-elevated); }
 .order-steps li:first-child::before { display: none; }
 .order-steps li.is-done::before { background: var(--accent); }
-.order-steps i { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--bg-elevated); border-radius: 50%; background: var(--bg-surface); }
+.order-steps i { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--bg-elevated); border-radius: 50%; background: var(--bg-surface); }
 .order-steps .is-done i { border-color: var(--accent); background: var(--accent); }
 .order-steps svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .order-steps li:not(.is-done) svg { display: none; }

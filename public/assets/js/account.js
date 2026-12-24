@@ -22,6 +22,7 @@
   };
   let mode = 'login';
   let user = null;
+  let linked = params.get('order') || ''; // The order this page was opened for.
 
   /* ---------- Pieces ---------- */
   const field = (name, label, attributes = '', value = '') => {
@@ -63,11 +64,31 @@
 
   const trackForm = () => `
     <form class="track-form" data-form="track">
-      ${field('number', 'Order number', 'required autocomplete="off" placeholder="SK-XXXXXXXX" maxlength="20"', params.get('order') || '')}
+      ${field('number', 'Order number', 'required autocomplete="off" placeholder="SK-XXXXXXXX" maxlength="20"', linked)}
       ${field('trackPhone', 'Mobile number on the order', 'required type="tel" inputmode="tel" placeholder="01XXXXXXXXX"')}
       <button class="btn btn-primary" type="submit">Find order</button>${problem}
-    </form>
-    <div class="track-result" data-track-result aria-live="polite"></div>`;
+    </form>`;
+
+  /** The orders we already know, then the form for any other. */
+  const tracker = () => `<div data-tracker><div data-known aria-live="polite"></div>
+    <details class="track-more" open><summary hidden>${ICONS.track}Track another order${ICONS.down}</summary>${trackForm()}</details></div>`;
+
+  /** Shows the orders of this account and this device, so nobody has to type a number we have. */
+  async function loadKnown(openNumber = linked) {
+    const box = page.querySelector('[data-tracker]');
+    if (!box) return;
+    const [device, mine] = await Promise.all([api('GET', '/device/orders'), user ? api('GET', '/my/orders') : { orders: [] }].map((work) => Promise.resolve(work).then((r) => r.orders, () => [])));
+    if (!box.isConnected) return;
+    const orders = [...new Map([...mine, ...device].map((order) => [order.number, order])).values()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const wanted = orders.some((order) => order.number === openNumber) ? openNumber : orders[0]?.number;
+    const more = box.querySelector('.track-more');
+    const typing = more.contains(document.activeElement) || [...more.querySelectorAll('input')].some((input) => input.value && input.value !== wanted);
+    box.querySelector('[data-known]').innerHTML = orders.length ? `<div class="order-list">${orders.map((order) => orderCard(order, order.number === wanted)).join('')}</div>
+      ${device.length ? `<p class="account-help track-kept">${user ? 'Orders made without signing in are kept on this device too.' : 'Your orders are kept on this device.'} <button type="button" data-forget>Remove them from this device</button></p>` : ''}` : '';
+    more.querySelector('summary').hidden = !orders.length;
+    more.open = !orders.length || typing;
+    if (linked && linked === wanted) more.querySelector('[name="number"]').value = '';
+  }
 
   /* ---------- Signed out ---------- */
   function showGuest() {
@@ -90,8 +111,10 @@
         ${joining ? '' : '<p class="account-help">Forgot your password? <a href="/contact">Contact us</a> and we will set a new one.</p>'}
       </form></div>`;
     if (!track.firstElementChild) {
-      track.innerHTML = `<section class="track-band" id="track"><div class="container"><div><h2>${ICONS.orders}Track an order</h2><p class="account-help">Ordered without an account? Use the number we gave you when you ordered.</p></div><div>${trackForm()}</div></div></section>`;
+      track.innerHTML = `<section class="track-band" id="track"><div class="container"><div><h2>${ICONS.orders}Track an order</h2><p class="account-help">Orders you place on this device show here by themselves. For any other order, use its number.</p></div>${tracker()}</div></section>`;
+      return loadKnown();
     }
+    return null;
   }
 
   /* ---------- Signed in ---------- */
@@ -111,7 +134,7 @@
       ${field('current', 'Current password', 'required type="password" autocomplete="current-password"')}
       ${field('next', 'New password (at least 8 characters)', 'required type="password" minlength="8" autocomplete="new-password"')}
       ${problem}<button class="btn btn-primary" type="submit">Change password</button></form>`,
-    track: () => `<h2>Track an order</h2><p class="account-help">For an order made without signing in.</p>${trackForm()}`
+    track: () => `<h2>Track an order</h2><p class="account-help">Your orders show here by themselves. For any other order, use its number.</p>${tracker()}`
   };
 
   function showUser() {
@@ -139,6 +162,7 @@
     panel.innerHTML = PANELS[tab]();
     root.querySelector('.account-panel').replaceWith(panel);
     if (tab === 'orders') loadOrders(panel.querySelector('[data-orders]'));
+    if (tab === 'track') loadKnown();
   }
 
   async function loadOrders(list) {
@@ -173,11 +197,17 @@
       form.reset();
       showToast('Your password is changed');
     },
-    track: async (fields) => {
-      const result = page.querySelector('[data-track-result]');
-      result.innerHTML = '';
+    track: async (fields, form) => {
       const { order } = await api('POST', '/orders/track', { number: fields.number, phone: fields.trackPhone });
-      result.innerHTML = orderCard(order, true);
+      form.reset();
+      linked = '';
+      form.elements.number.value = '';
+      document.activeElement?.blur();
+      await loadKnown(order.number);
+      const box = page.querySelector('[data-known]');
+      // Without cookies the device can't keep it, so show the order we just found.
+      if (!box.textContent.includes(order.number)) box.innerHTML = `<div class="order-list">${orderCard(order, true)}</div>`;
+      box.querySelector('.order-card[open]').scrollIntoView({ block: 'nearest' });
     }
   };
 
@@ -207,6 +237,15 @@
       showTab();
       tab.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
+    if (event.target.closest('[data-forget]') && window.confirm('Remove these orders from this device? To see them here again you need the order number and mobile number.')) {
+      try {
+        await api('DELETE', '/device/orders', {});
+        await loadKnown();
+        showToast('Removed from this device');
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
     if (event.target.closest('[data-signout]')) {
       try {
         await api('POST', '/logout', {});
@@ -225,7 +264,7 @@
     if (!section) return;
     event.preventDefault();
     section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    section.querySelector('input').focus({ preventScroll: true });
+    if (section.querySelector('.track-more').open) section.querySelector('input').focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', () => { if (user) showTab(); });
 
@@ -235,10 +274,10 @@
   }
   // Someone who was signed in last time sees that layout while we check.
   if (localStorage.getItem('sakan_uid')) page.dataset.state = 'user';
-  signedIn.then((found) => {
+  signedIn.then(async (found) => {
     user = found;
     if (user) return showUser();
-    showGuest();
+    await showGuest();
     if (window.location.hash === '#track') document.getElementById('track').scrollIntoView();
   });
 })();

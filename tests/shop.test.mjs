@@ -15,15 +15,15 @@ let db;
 let address = 1;
 /** A browser with its own cookie and network address. */
 function visitor() {
-  let cookie = '';
+  const jar = {};
   const ip = `10.0.0.${(address += 1)}`;
   return async (method, path, body, headers = {}) => {
     const response = await fetch(base + path, {
       method, redirect: 'manual', body: body && JSON.stringify(body),
-      headers: { 'x-real-ip': ip, ...(cookie && { cookie }), ...(method !== 'GET' && { origin: base, 'content-type': 'application/json' }), ...headers }
+      headers: { 'x-real-ip': ip, ...(Object.keys(jar).length && { cookie: Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ') }), ...(method !== 'GET' && { origin: base, 'content-type': 'application/json' }), ...headers }
     });
     const set = response.headers.get('set-cookie');
-    if (set) cookie = set.split(';')[0];
+    if (set) { const [, name, value] = /^([^=]+)=([^;]*)/.exec(set); jar[name] = value; }
     const text = await response.text();
     let data = null;
     try { data = JSON.parse(text); } catch { /* a page */ }
@@ -110,6 +110,41 @@ test('customers see only their own orders', async () => {
   assert.equal((await a('GET', '/api/me')).data.user, null);
   assert.equal((await a('POST', '/api/login', { phone: rahim.phone, password: rahim.password })).status, 401);
   assert.equal((await a('POST', '/api/login', { phone: rahim.phone, password: 'another password' })).status, 200);
+});
+
+test('a device shows its own guest orders without a number, and nobody else sees them', async () => {
+  const unit = await priceOf(1, 'teak');
+  const numbers = async (who) => (await who('GET', '/api/device/orders')).data.orders.map((o) => o.number);
+  const place = async (who) => who('POST', '/api/orders', checkout({ expectedSubtotal: unit * 2 }));
+  const mine = visitor();
+  assert.deepEqual(await numbers(mine), []);
+  const first = await place(mine);
+  assert.match(first.cookie, /^sakan_device=.+HttpOnly; SameSite=Lax/);
+  const second = await place(mine);
+  assert.deepEqual(await numbers(mine), [second.data.order.number, first.data.order.number]);
+  const seen = (await mine('GET', '/api/device/orders')).data.orders[0];
+  for (const secret of ['id', 'userId', 'adminNote', 'seen']) assert.ok(!(secret in seen) && !(secret in first.data.order), secret);
+  assert.equal((await db.query('select 1 from device_orders where device = $1', [first.cookie.split(/[=;]/)[1]])).rows.length, 0, 'the key itself is not stored');
+
+  const other = visitor();
+  assert.deepEqual(await numbers(other), []);
+  const { number } = first.data.order;
+  assert.equal((await other('POST', '/api/orders/track', { number, phone: '01899999999' })).status, 404);
+  assert.deepEqual(await numbers(other), []);
+  assert.equal((await other('POST', '/api/orders/track', { number, phone: '01812345678' })).status, 200);
+  assert.deepEqual(await numbers(other), [number], 'typed once, then kept');
+  assert.equal((await other('DELETE', '/api/device/orders', {})).status, 200);
+  assert.deepEqual(await numbers(other), []);
+  assert.equal((await numbers(mine)).length, 2);
+
+  // An account's orders are not left behind on the device after signing out.
+  await mine('POST', '/api/register', { ...rahim, phone: '01766666666' });
+  const own = (await place(mine)).data.order.number;
+  await mine('POST', '/api/orders/track', { number: own, phone: '01812345678' });
+  assert.deepEqual((await mine('GET', '/api/my/orders')).data.orders.map((o) => o.number), [own]);
+  await mine('POST', '/api/logout', {});
+  assert.ok(!(await numbers(mine)).includes(own));
+  assert.equal((await numbers(mine)).length, 2);
 });
 
 test('every admin route is closed to customers and guests', async () => {
