@@ -186,12 +186,12 @@
           </form>
         </div>
         <nav class="drawer-body" aria-label="Mobile navigation" style="display:flex; flex-direction:column; gap:8px;">
-          <a href="index.html" class="nav-link ${PAGE === 'home' ? 'is-active' : ''}">Home</a>
-          <a href="categories.html" class="nav-link ${PAGE === 'categories' ? 'is-active' : ''}">Categories</a>
-          <a href="collection.html" class="nav-link ${PAGE === 'collection' ? 'is-active' : ''}">Collection (40)</a>
-          <a href="room-view.html" class="nav-link ${PAGE === 'room-view' ? 'is-active' : ''}">Shop the Room</a>
-          <a href="wood-guide.html" class="nav-link ${PAGE === 'wood-guide' ? 'is-active' : ''}">Wood Guide</a>
-          <a href="contact.html" class="nav-link ${PAGE === 'contact' ? 'is-active' : ''}">Contact</a>
+          <a href="/" class="nav-link ${PAGE === 'home' ? 'is-active' : ''}">Home</a>
+          <a href="/categories" class="nav-link ${PAGE === 'categories' ? 'is-active' : ''}">Categories</a>
+          <a href="/collection" class="nav-link ${PAGE === 'collection' ? 'is-active' : ''}">Collection (40)</a>
+          <a href="/room-view" class="nav-link ${PAGE === 'room-view' ? 'is-active' : ''}">Shop the Room</a>
+          <a href="/wood-guide" class="nav-link ${PAGE === 'wood-guide' ? 'is-active' : ''}">Wood Guide</a>
+          <a href="/contact" class="nav-link ${PAGE === 'contact' ? 'is-active' : ''}">Contact</a>
         </nav>
       </dialog>
 
@@ -246,7 +246,7 @@
     const isSaved = state.wishlist.includes(p.id);
     const isCompared = state.compare.includes(p.id);
 
-    const detailUrl = `product.html?id=${p.id}&wood=${wood}`;
+    const detailUrl = `/product?id=${p.id}&wood=${wood}`;
 
     return `
       <article class="product-card" data-product-id="${p.id}">
@@ -481,7 +481,7 @@
     function syncWood() {
       const wood = getCardWood(product.id);
       for (const input of $$('input', finishes)) input.checked = input.value === wood;
-      $('#roomDetails').href = `product.html?id=${product.id}&wood=${wood}`;
+      $('#roomDetails').href = `/product?id=${product.id}&wood=${wood}`;
       $('#roomAdd').setAttribute('aria-label', `Add to Cart: ${product.name}, ${getWoodLabel(wood)}`);
     }
 
@@ -576,8 +576,8 @@
     const pager = $('#pdpPager');
     if (pager && prevProd && nextProd) {
       pager.innerHTML = `
-        <a href="product.html?id=${prevProd.id}&wood=${state.pdpWood}" aria-label="Previous model: ${prevProd.name}">← #${String(prevProd.id).padStart(2, '0')}</a>
-        <a href="product.html?id=${nextProd.id}&wood=${state.pdpWood}" aria-label="Next model: ${nextProd.name}">#${String(nextProd.id).padStart(2, '0')} →</a>
+        <a href="/product?id=${prevProd.id}&wood=${state.pdpWood}" aria-label="Previous model: ${prevProd.name}">← #${String(prevProd.id).padStart(2, '0')}</a>
+        <a href="/product?id=${nextProd.id}&wood=${state.pdpWood}" aria-label="Next model: ${nextProd.name}">#${String(nextProd.id).padStart(2, '0')} →</a>
       `;
     }
 
@@ -669,7 +669,7 @@
         </div>
 
         <div class="pdp-secondary-row">
-          <a href="contact.html?model=${encodeURIComponent(p.sku + ' — ' + p.name)}" class="btn btn-secondary" style="flex:1;">Request Custom Size</a>
+          <a href="/contact?model=${encodeURIComponent(p.sku + ' — ' + p.name)}" class="btn btn-secondary" style="flex:1;">Request Custom Size</a>
           <button type="button" class="icon-btn" data-wishlist="${p.id}" aria-label="Save to wishlist" aria-pressed="${isSaved}" style="border:1px solid var(--border-medium);" title="Save to Wishlist">
             <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
@@ -1108,7 +1108,7 @@
     ).slice(0, 8);
 
     wrap.innerHTML = matches.map((p) => `
-      <a href="product.html?id=${p.id}&wood=${state.globalWood}" class="search-result-item">
+      <a href="/product?id=${p.id}&wood=${state.globalWood}" class="search-result-item">
         <img src="${p.image}" alt="" width="60" height="46">
         <div style="min-width:0; flex:1;">
           <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
@@ -1372,7 +1372,7 @@
           $('#wishlistOnlyBtn')?.setAttribute('aria-pressed', String(state.wishlistOnly));
           renderCatalog();
         } else {
-          window.location.href = 'collection.html?wishlist=1';
+          window.location.href = '/collection?wishlist=1';
         }
         return;
       }

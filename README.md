@@ -14,7 +14,7 @@ Digital flagship showroom for **SAKAN Industries Limited** — showcasing 40 han
 ## Local Preview
 
 ```bash
-python -m http.server 5500
+npx serve -l 5500
 ```
 
-Then open `http://localhost:5500/`.
+Then open `http://localhost:5500/`. Page addresses have no `.html` (`/collection`, `/wood-guide`); `vercel.json` sets this on the live site, and `serve` does the same locally.
