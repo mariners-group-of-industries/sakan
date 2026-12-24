@@ -12,6 +12,8 @@
   "dependencies": {
     "@vercel/functions": "^4.0.8",
     "node-html-parser": "^9.0.23",
+    "nodemailer": "^11.1.0",
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {

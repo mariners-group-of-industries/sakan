@@ -25,6 +25,18 @@ The live database is the Neon project `sakan`, linked with `neon link` and descr
 
 The tables and the first 40 products are created on the first visit. Until a database is connected the site shows those products and ordering stays closed.
 
+## Emailing invoices
+
+Every order can be downloaded as a PDF invoice. To email it as well, add these in Vercel, under Settings, Environment Variables, and redeploy:
+
+| Name | Value |
+| --- | --- |
+| `MAIL_USER` | The Gmail address that sends the invoices |
+| `MAIL_PASSWORD` | A Google app password for it, not the normal password |
+| `MAIL_HOST`, `MAIL_FROM` | Only for another mail service: its SMTP server (port 465) and the sender address |
+
+The shop also gets an email about each new order, at the address in Settings or at `MAIL_USER`.
+
 ## How it is built
 
 | Folder | What it holds |
@@ -35,11 +47,14 @@ The tables and the first 40 products are created on the first visit. Until a dat
 | `lib/api.mjs` | Accounts, orders and everything the admin panel does |
 | `lib/render.mjs` | Fills the templates, search tags and structured data |
 | `lib/content.mjs` | Makes the text and photos in templates editable |
+| `lib/invoice.mjs` | Draws the PDF invoice. Its fonts and logo are in `lib/invoice/` |
+| `lib/mail.mjs` | Sends the emails |
 | `lib/db.mjs` | Database connection and tables. Add new migrations at the end |
 | `api/index.mjs` | Vercel function that runs `lib/server.mjs` |
 
 - Products, categories, settings and orders live in the database. `lib/seed.json` is only the starting catalogue.
 - After adding text or a photo to a template, run `node scripts/annotate.mjs` so the admin panel can edit it. `data-no-edit` keeps an element out.
 - Prices always come from the database when an order is placed, never from the browser.
+- The advance is worked out on the server too: the product's own percent, or the shop's. Custom orders are made in the admin panel.
 - The cart stays in the browser, separately for each account and for guests.
 - After changing a CSS or JavaScript file, raise its `?v=` number in the templates.

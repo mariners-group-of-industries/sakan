@@ -12,7 +12,8 @@
   const small = (url) => (url || '').replace(/\.webp$/, '-sm.webp');
   const wood = (key) => (key === 'teak' ? 'Segun' : 'Mahogany');
   const STATUS = { new: 'New', confirmed: 'Confirmed', making: 'Being made', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
-  const PAYMENT = { cod: 'Cash on delivery', bkash: 'bKash', nagad: 'Nagad' };
+  const PAYMENT = { cod: 'By phone', bkash: 'bKash', nagad: 'Nagad' };
+  const paidText = (o) => (o.paid ? 'Paid in full' : !o.advance ? 'Pay on delivery' : o.advancePaid ? 'Advance received' : o.paymentRef ? 'Check the advance' : 'Advance due');
   const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const ICON = {
     dashboard: svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
@@ -319,7 +320,9 @@
     const most = Math.max(1, ...s.best.map((b) => b.qty));
     main.innerHTML = `${head(`Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}`, '<a class="btn main" href="#/products/new">Add product</a>', `<p class="date">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`)}
       ${s.todo.phone ? '<div class="notice"><span>Your phone number is not on the site yet, so customers can’t call you.</span><a href="#/settings">Add it</a></div>' : ''}
-      ${s.todo.delivery ? '<div class="notice"><span>Delivery charges are not set. Customers see “We confirm by phone”.</span><a href="#/settings">Set charges</a></div>' : ''}
+      ${s.todo.whatsapp ? '<div class="notice"><span>Add your WhatsApp number to turn on the “Customise on WhatsApp” button.</span><a href="#/settings">Add it</a></div>' : ''}
+      ${s.todo.wallet ? '<div class="notice"><span>Add a bKash or Nagad number so customers can pay the advance when they order.</span><a href="#/settings">Add it</a></div>' : ''}
+      ${s.todo.mail ? '<div class="notice"><span>Invoices are not emailed yet. Add MAIL_USER and MAIL_PASSWORD in Vercel to turn it on.</span></div>' : ''}
       <div class="stats">
         ${stat('#/orders/status/new', 'orders', s.newOrders, s.newOrders === 1 ? 'New order to open' : 'New orders to open', s.newOrders > 0)}
         ${stat('#/orders', 'check', s.open, 'Orders in progress')}
@@ -335,15 +338,16 @@
 
   /* ---------- Orders ---------- */
   const orderTable = (orders) => (orders.length ? `<div class="table-wrap"><table class="cards orders"><thead><tr><th>Order</th><th></th><th>Customer</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>${orders.map((o) => `
-    <tr data-href="#/orders/${o.id}" class="${o.seen ? '' : 'unread'}"><td class="media">${thumbs(o.photos)}</td><td><a href="#/orders/${o.id}" class="num">${esc(o.number)}</a><br><small>${when(o.createdAt)}</small></td>
-    <td>${esc(o.name)}<br><small class="num">${esc(o.phone)}</small></td><td>${status(o.status)}</td><td class="right num"><b>${taka(o.total)}</b><br><small>${esc(PAYMENT[o.payment] || o.payment)}${o.paid ? ', paid' : ''}</small></td></tr>`).join('')}</tbody></table></div>`
+    <tr data-href="#/orders/${o.id}" class="${o.seen ? '' : 'unread'}"><td class="media">${thumbs(o.photos)}</td><td><a href="#/orders/${o.id}" class="num">${esc(o.number)}</a><br><small>${when(o.createdAt)}${o.custom ? ', custom' : ''}</small></td>
+    <td>${esc(o.name)}<br><small class="num">${esc(o.phone)}</small></td><td>${status(o.status)}</td><td class="right num"><b>${taka(o.total)}</b><br><small>${paidText(o)}</small></td></tr>`).join('')}</tbody></table></div>`
     : `<div class="empty">${ICON.orders}<p>No orders here yet.</p></div>`);
 
   VIEWS.orders = async (main, id, only = '') => {
+    if (id === 'new') return newOrder(main);
     if (id && id !== 'status') return orderPage(main, id);
     let page = 1;
     let shown = STATUS[only] ? only : '';
-    main.innerHTML = `${head('Orders')}<div class="filters"><input class="input" type="search" placeholder="Order number, name or mobile" aria-label="Search orders"></div><div class="tabs" role="group" aria-label="Status" data-statuses></div><div data-list></div>`;
+    main.innerHTML = `${head('Orders', '<a class="btn main" href="#/orders/new">New custom order</a>')}<div class="filters"><input class="input" type="search" placeholder="Order number, name or mobile" aria-label="Search orders"></div><div class="tabs" role="group" aria-label="Status" data-statuses></div><div data-list></div>`;
     const load = async () => {
       const query = new URLSearchParams({ q: $('[type="search"]', main).value, status: shown, page });
       const { orders, total, pages, statuses } = await api('GET', `/admin/orders?${query}`);
@@ -371,23 +375,27 @@
   };
 
   async function orderPage(main, id) {
-    const { order: o } = await api('GET', `/admin/orders/${id}`);
+    const { order: o, canMail } = await api('GET', `/admin/orders/${id}`);
+    const pdf = `/api/orders/${encodeURIComponent(o.number)}/invoice`;
     if (!o.seen) setTimeout(refreshCounts);
-    main.innerHTML = `${head(`Order <span class="num">${esc(o.number)}</span>`, '<button type="button" class="btn" data-print>Print invoice</button><button type="button" class="btn danger" data-delete>Delete</button>', back('#/orders', 'Orders'), `Ordered ${when(o.createdAt)}`)}
+    main.innerHTML = `${head(`Order <span class="num">${esc(o.number)}</span>`, `<a class="btn" href="${pdf}?view" target="_blank" rel="noopener" data-saved>Open invoice</a>${o.email && canMail ? '<button type="button" class="btn" data-email data-saved>Email invoice</button>' : ''}<button type="button" class="btn danger" data-delete>Delete</button>`, back('#/orders', 'Orders'), `${o.custom ? 'Custom order, made' : 'Ordered'} ${when(o.createdAt)}${o.invoicedAt ? `. Invoice emailed ${when(o.invoicedAt)}` : ''}`)}
       <form><fieldset class="steps"><legend>Status</legend>${Object.entries(STATUS).map(([key, label]) => `<label class="${key}"><input type="radio" name="status" value="${key}" ${key === o.status ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset>
       <div class="two"><div>
         <section class="panel"><h2>Items</h2><div style="overflow-x:auto"><table class="line-items"><thead><tr><th></th><th>Product</th><th class="right">Price</th><th class="right">Qty</th><th class="right">Total</th></tr></thead><tbody>${o.items.map((i) => `
-          <tr data-item="${i.id}"><td><img src="${esc(small(i.image))}" alt=""></td><td>${esc(i.name)}<br><small>${wood(i.wood)} · ${esc(i.sku)}</small></td>
+          <tr data-item="${i.id}"><td><img src="${esc(small(i.image))}" alt=""></td><td>${esc(i.name)}<br><small>${wood(i.wood)} · ${esc(i.sku)}${i.detail ? `<br>${esc(i.detail)}` : ''}</small></td>
           <td class="right"><input class="input price num" data-price type="number" min="0" step="any" value="${i.price}" aria-label="Price"></td><td class="right"><input class="input num" data-qty type="number" min="0" max="999" value="${i.qty}" aria-label="Quantity"></td><td class="right num" data-line></td></tr>`).join('')}</tbody></table></div><small>Set a quantity to 0 to take an item out.</small></section>
         <section class="panel"><h2>Customer</h2><div class="grid">${field('name', 'Name', o.name, { attrs: 'required' })}${field('phone', 'Mobile', o.phone, { type: 'tel', attrs: 'required' })}${field('email', 'Email', o.email, { type: 'email' })}
           ${pick('zone', 'Area', [['dhaka', 'Inside Dhaka'], ['outside', 'Outside Dhaka']], o.zone)}${field('address', 'Delivery address', o.address, { area: true, cls: 'wide', attrs: 'required' })}</div>
-          <p style="margin:12px 0 0"><a class="btn small" href="tel:${esc(o.phone)}">Call</a> <a class="btn small" href="https://wa.me/88${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a> <small>${o.userId ? 'Has an account' : 'Ordered without an account'}</small></p>
-          ${o.note ? `<h3 style="margin-top:18px">Note from customer</h3><p style="white-space:pre-wrap;margin:0">${esc(o.note)}</p>` : ''}</section></div>
+          <p style="margin:12px 0 0"><a class="btn small" href="tel:${esc(o.phone)}">Call</a> <a class="btn small" href="https://wa.me/88${esc(o.phone)}?text=${encodeURIComponent(orderMessage(o))}" target="_blank" rel="noopener">WhatsApp</a> <small>${o.userId ? 'Has an account' : 'Ordered without an account'}</small></p>
+          ${o.note ? `<h3 style="margin-top:18px">Note from customer</h3><p style="white-space:pre-wrap;margin:0">${esc(o.note)}</p>` : ''}</section>
+        <section class="panel"><h2>Carrying and set-up</h2>${check('carry', 'Carry to the floor', o.carry)}${check('setup', 'Set it up', o.setup)}<div class="grid" style="margin-top:8px">${field('floor', 'Which floor, and is there a lift?', o.floor)}${price('serviceFee', 'Extra charge (৳)', o.serviceFee, 'Agree this with the customer. Leave empty until then.')}</div></section></div>
       <div><section class="panel"><h2>Payment</h2><dl class="sums"><div><dt>Items</dt><dd class="num" data-subtotal></dd></div>
           <div><dt><label for="o-del">Delivery</label></dt><dd><input class="input num" id="o-del" name="delivery" type="number" min="0" step="any" value="${o.delivery ?? ''}" placeholder="Not set"></dd></div>
           <div><dt><label for="o-dis">Discount</label></dt><dd><input class="input num" id="o-dis" name="discount" type="number" min="0" step="any" value="${o.discount || ''}" placeholder="0"></dd></div>
-          <div class="total"><dt>Total</dt><dd class="num" data-total></dd></div></dl>
-          <p style="margin:12px 0 4px">${esc(PAYMENT[o.payment] || o.payment)}${o.paymentRef ? `<br><small>Transaction ID</small> <b class="num">${esc(o.paymentRef)}</b>` : ''}</p>${check('paid', 'Payment received', o.paid)}</section>
+          <div class="total"><dt>Total</dt><dd class="num" data-total></dd></div>
+          <div><dt><label for="o-adv">Advance</label></dt><dd><input class="input num" id="o-adv" name="advance" type="number" min="0" step="any" value="${o.advance || ''}" placeholder="0"></dd></div>
+          <div><dt>Pay on delivery</dt><dd class="num" data-due></dd></div></dl>
+          <p style="margin:12px 0 4px">Advance: ${esc(PAYMENT[o.payment] || o.payment)}${o.paymentRef ? `<br><small>Transaction ID</small> <b class="num">${esc(o.paymentRef)}</b>` : ''}</p>${check('advancePaid', 'Advance received', o.advancePaid, 'Tick this once the money is in your account. Then start work.')}${check('paid', 'Full payment received', o.paid)}</section>
         <section class="panel">${field('adminNote', 'Private note', o.adminNote, { area: true, hint: 'Only admins see this.' })}</section></div></div>${savebar('Save order')}</form>`;
     const items = () => $$('[data-item]', main).map((row) => ({ id: Number(row.dataset.item), price: $('[data-price]', row).value, qty: Number($('[data-qty]', row).value), row }));
     const sum = () => {
@@ -397,7 +405,9 @@
         $('[data-line]', i.row).textContent = taka(i.price * i.qty);
       }
       $('[data-subtotal]', main).textContent = taka(subtotal);
-      $('[data-total]', main).textContent = taka(subtotal + Number($('#o-del', main).value) - Number($('#o-dis', main).value));
+      const total = subtotal + Number($('#o-del', main).value) + Number($('[name="serviceFee"]', main).value) - Number($('#o-dis', main).value);
+      $('[data-total]', main).textContent = taka(total);
+      $('[data-due]', main).textContent = $('[name="paid"]', main).checked ? taka(0) : taka(total - Number($('#o-adv', main).value));
     };
     const form = saves(main, async (f) => {
       await api('PUT', `/admin/orders/${id}`, { ...values(f), items: items().map(({ row, ...i }) => i) });
@@ -407,21 +417,62 @@
     });
     form.addEventListener('input', sum);
     sum();
-    $('[data-print]', main).onclick = () => (dirty ? toast('Save the order before printing') : printInvoice(o));
+    main.addEventListener('click', (event) => {
+      if (dirty && event.target.closest('[data-saved]')) { event.preventDefault(); event.stopImmediatePropagation(); toast('Save the order first, so the invoice is right'); }
+    }, true);
+    $('[data-email]', main)?.addEventListener('click', (event) => run(event.currentTarget, async () => { await api('POST', `/admin/orders/${id}/email`, {}); toast(`Invoice sent to ${o.email}`); }));
     $('[data-delete]', main).onclick = (event) => {
       if (confirm(`Delete order ${o.number} for good? To keep a record, set its status to Cancelled instead.`)) run(event.currentTarget, async () => { await api('DELETE', `/admin/orders/${id}`); toast('Order deleted'); refreshCounts(); go('#/orders'); });
     };
   }
 
-  async function printInvoice(o) {
-    const { settings: { contact } } = await api('GET', '/admin/settings').catch(() => ({ settings: { contact: {} } }));
-    $('.print-only')?.remove();
-    document.body.insertAdjacentHTML('beforeend', `<div class="print-only"><header><div><h1>SAKAN Industries Limited</h1><p>${[contact.phone, contact.email, 'www.sakanwood.com'].filter(Boolean).map(esc).join('<br>')}</p></div><div class="right"><h2>Invoice</h2><p><b>${esc(o.number)}</b><br>${new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p></div></header>
-      <p><b>${esc(o.name)}</b><br>${esc(o.phone)}<br>${esc(o.address)}</p>
-      <table><thead><tr><th>Item</th><th class="right">Price</th><th class="right">Qty</th><th class="right">Total</th></tr></thead><tbody>${o.items.map((i) => `<tr><td>${esc(i.name)} (${wood(i.wood)})<br><small>${esc(i.sku)}</small></td><td class="right">${taka(i.price)}</td><td class="right">${i.qty}</td><td class="right">${taka(i.price * i.qty)}</td></tr>`).join('')}
-      <tr><td colspan="3" class="right">Delivery</td><td class="right">${o.delivery === null ? 'To confirm' : taka(o.delivery)}</td></tr>${o.discount ? `<tr><td colspan="3" class="right">Discount</td><td class="right">−${taka(o.discount)}</td></tr>` : ''}
-      <tr><td colspan="3" class="right"><b>Total</b></td><td class="right"><b>${taka(o.total)}</b></td></tr></tbody></table><p>${esc(PAYMENT[o.payment] || o.payment)}${o.paid ? ', paid' : ''}</p></div>`);
-    window.print();
+  /** A WhatsApp message to the customer about this order. */
+  const orderMessage = (o) => `Hello ${o.name}, this is SAKAN.\nOrder ${o.number}\n${o.items.map((i) => `${i.name} × ${i.qty}`).join('\n')}\n\nTotal: ${taka(o.total)}\n${o.paid ? 'Paid in full' : o.advance ? `${o.advancePaid ? 'Advance received' : 'Advance to pay'}: ${taka(o.advance)}\nPay on delivery: ${taka(o.total - o.advance)}` : `Pay on delivery: ${taka(o.total)}`}\n\nSee your order and download the invoice:\n${location.origin}/account?order=${o.number}#track`;
+
+  /* ---------- An order agreed on WhatsApp or by phone ---------- */
+  async function newOrder(main) {
+    const [{ products }, { settings }] = await Promise.all([api('GET', '/admin/products'), api('GET', '/admin/settings')]);
+    const item = () => `<div class="new-item" data-new-item><div class="grid">
+      ${pick('productId', 'Start from', [['', 'Something new'], ...products.map((p) => [p.id, `${p.name} (${p.sku})`])], '')}${field('name', 'Item name', '', { attrs: 'required maxlength="140"' })}
+      ${field('detail', 'Size, colour and other details', '', { area: true, cls: 'wide', attrs: 'maxlength="300"' })}</div>
+      <div class="new-item-row">${pick('wood', 'Wood', [['mahogany', 'Mahogany'], ['teak', 'Segun']], 'mahogany')}${field('price', 'Price for one (৳)', '', { type: 'number', attrs: 'required min="0" step="any" inputmode="decimal"' })}${field('qty', 'Quantity', 1, { type: 'number', attrs: 'required min="1" max="999"' })}<button type="button" class="btn small danger" data-drop>Remove</button></div></div>`;
+    main.innerHTML = `${head('New custom order', '', back('#/orders', 'Orders'), 'For an order you agreed with the customer on WhatsApp or by phone.')}
+      <form><div class="two"><div>
+        <section class="panel"><h2>Items</h2><div data-items>${item()}</div><button type="button" class="btn small" data-more>Add another item</button></section>
+        <section class="panel"><h2>Customer</h2><div class="grid">${field('customer', 'Name', '', { attrs: 'required maxlength="120"' })}${field('phone', 'Mobile', '', { type: 'tel', attrs: 'required' })}${field('email', 'Email', '', { type: 'email' })}
+          ${pick('zone', 'Area', [['dhaka', 'Inside Dhaka'], ['outside', 'Outside Dhaka']], 'dhaka')}${field('address', 'Delivery address', '', { area: true, cls: 'wide', attrs: 'required maxlength="500"' })}</div></section></div>
+      <div><section class="panel"><h2>Payment</h2>${field('advance', 'Advance (%)', settings.advance.custom, { type: 'number', attrs: 'required min="0" max="100"' })}
+          <dl class="sums" style="margin-top:14px"><div><dt>Total</dt><dd class="num" data-total></dd></div><div class="total"><dt>Advance</dt><dd class="num" data-advance></dd></div></dl>${check('advancePaid', 'Advance received', false)}</section>
+        <section class="panel"><h2>Carrying and set-up</h2>${check('carry', 'Carry to the floor', false)}${check('setup', 'Set it up', false)}${field('floor', 'Which floor, and is there a lift?')}<div style="height:12px"></div>${price('serviceFee', 'Extra charge (৳)', '', 'Leave empty if it is not agreed yet.')}</section></div></div>${savebar('Create order')}</form>`;
+    const rows = () => $$('[data-new-item]', main).map((row) => Object.fromEntries($$('[name]', row).map((input) => [input.name, input.value])));
+    const sum = () => {
+      const items = rows().reduce((total, i) => total + i.price * i.qty, 0);
+      $('[data-total]', main).textContent = taka(items + (settings.delivery[$('[name="zone"]', main).value] || 0) + Number($('[name="serviceFee"]', main).value));
+      $('[data-advance]', main).textContent = taka(Math.round((items * $('[name="advance"]', main).value) / 100));
+    };
+    const form = saves(main, async (f) => {
+      const v = values(f);
+      const { order } = await api('POST', '/admin/orders', { ...v, name: v.customer, items: rows().map((i) => ({ ...i, qty: Number(i.qty) })) });
+      toast('Order created');
+      go(`#/orders/${order.id}`);
+    });
+    form.addEventListener('change', (event) => {
+      const row = event.target.closest('[data-new-item]');
+      if (!row || !['productId', 'wood'].includes(event.target.name)) return;
+      const product = products.find((p) => p.id === Number($('[name="productId"]', row).value));
+      if (!product) return;
+      if (event.target.name === 'productId') $('[name="name"]', row).value = product.name;
+      $('[name="price"]', row).value = product[$('[name="wood"]', row).value];
+      sum();
+    });
+    form.addEventListener('input', sum);
+    main.addEventListener('click', (event) => {
+      if (event.target.closest('[data-more]')) $('[data-items]', main).insertAdjacentHTML('beforeend', item());
+      const drop = event.target.closest('[data-drop]');
+      if (drop && $$('[data-new-item]', main).length > 1) drop.closest('[data-new-item]').remove();
+      sum();
+    });
+    sum();
   }
 
   /* ---------- Products ---------- */
@@ -470,7 +521,7 @@
     let gallery = [...p.gallery];
     main.innerHTML = `${head(fresh ? 'Add product' : esc(p.name), fresh ? '' : `${p.active ? `<a class="btn" href="/product/${esc(p.slug)}" target="_blank" rel="noopener">View on site ↗</a>` : ''}<button type="button" class="btn danger" data-delete>Delete</button>`, back('#/products', 'Products'))}
       <form><div class="two"><div>
-        <section class="panel"><div class="grid">${field('name', 'Name', p.name, { cls: 'wide', attrs: 'required maxlength="140"' })}${price('mahogany', 'Mahogany price (৳)', p.mahogany)}${price('teak', 'Segun price (৳)', p.teak)}
+        <section class="panel"><div class="grid">${field('name', 'Name', p.name, { cls: 'wide', attrs: 'required maxlength="140"' })}${price('mahogany', 'Mahogany price (৳)', p.mahogany)}${price('teak', 'Segun price (৳)', p.teak)}${field('advance', 'Advance (%)', p.advance, { type: 'number', attrs: 'min="0" max="100"', hint: 'Leave empty to use the shop’s usual advance.' })}
           ${field('dimensions', 'Size', p.dimensions, { hint: 'Example: 78 × 72 inches' })}${field('specTag', 'Short detail on the card', p.specTag)}${field('description', 'Description', p.description, { area: true, cls: 'wide' })}</div></section>
         <section class="panel"><h2>Photos</h2>${photo('image', 'Main photo', p.image || '', 'A wide photo works best. Large photos are made smaller for you.')}
           <h3 style="margin-top:20px">More photos</h3><div class="gallery"></div><label class="btn small" style="margin-top:10px">Add more photos<input type="file" accept="image/*" multiple data-gallery hidden></label></section></div>
@@ -687,15 +738,16 @@
     const points = [0, 1, 2].map((i) => s.productPage.points[i] || { title: '', text: '' });
     main.innerHTML = `${head('Settings')}<form>
       <section class="panel"><h2>Contact on the site</h2><div class="grid">${field('phone', 'Phone', s.contact.phone, { type: 'tel', hint: 'Leave empty to hide.' })}${field('whatsapp', 'WhatsApp', s.contact.whatsapp, { type: 'tel' })}${field('email', 'Email', s.contact.email, { type: 'email' })}</div><p style="margin:12px 0 0"><small>The address and opening hours are under <a href="#/pages/contact">Pages, Contact</a>.</small></p></section>
-      <section class="panel"><h2>Delivery charge</h2><div class="grid">${price('dhaka', 'Inside Dhaka (৳)', s.delivery.dhaka)}${price('outside', 'Outside Dhaka (৳)', s.delivery.outside)}</div><p style="margin:12px 0 0"><small>Leave empty to show “We confirm by phone”. Put 0 for free delivery.</small></p></section>
-      <section class="panel"><h2>Payment</h2>${check('cod', 'Cash on delivery', s.payment.cod)}<div class="grid" style="margin-top:8px">${field('bkash', 'bKash number', s.payment.bkash, { type: 'tel', hint: 'Customers send money here and type the Transaction ID. Leave empty to turn off.' })}${field('nagad', 'Nagad number', s.payment.nagad, { type: 'tel', hint: 'Leave empty to turn off.' })}</div></section>
+      <section class="panel"><h2>Delivery charge to the building</h2><div class="grid">${price('dhaka', 'Inside Dhaka (৳)', s.delivery.dhaka)}${price('outside', 'Outside Dhaka (৳)', s.delivery.outside)}</div><p style="margin:12px 0 0"><small>Leave empty to show “We confirm by phone”. Put 0 for free delivery.</small></p></section>
+      <section class="panel"><h2>Advance payment</h2><div class="grid" style="margin-bottom:14px">${field('standard', 'Usual advance (%)', s.advance.standard, { type: 'number', attrs: 'required min="0" max="100"', hint: 'A product can have its own, on its page under Products.' })}${field('custom', 'Custom orders (%)', s.advance.custom, { type: 'number', attrs: 'required min="0" max="100"' })}</div>${check('cod', 'Customers may order first and pay the advance after you call', s.payment.cod, 'Turn this off to accept only orders that come with a bKash or Nagad payment.')}<div class="grid" style="margin-top:8px">${field('bkash', 'bKash number', s.payment.bkash, { type: 'tel', hint: 'Customers send money here and type the Transaction ID. Leave empty to turn off.' })}${field('nagad', 'Nagad number', s.payment.nagad, { type: 'tel', hint: 'Leave empty to turn off.' })}</div></section>
+      <section class="panel"><h2>How-to-order video</h2>${field('video', 'YouTube link', s.tutorial.video, { type: 'url', hint: 'Shows near the bottom of the Contact page. Leave empty to hide.' })}</section>
       <section class="panel"><h2>Offer</h2>${check('offerOn', 'Show the offer on every product', s.offer.enabled, 'The crossed-out price is worked out from your selling price. Only use it if you really sold at that higher price.')}<div class="grid" style="margin-top:8px">${field('percent', 'Offer (%)', s.offer.percent, { type: 'number', attrs: 'min="1" max="90" required' })}</div></section>
       <section class="panel"><h2>Text on every product page</h2><div class="grid">${field('imageNote', 'Note under the photo', s.productPage.imageNote, { cls: 'wide' })}${points.map((p, i) => field(`pt${i}`, `Point ${i + 1}`, p.title) + field(`px${i}`, `Point ${i + 1} text`, p.text)).join('')}${field('joinery', 'Wood and joinery', s.productPage.joinery, { area: true, cls: 'wide' })}${field('delivery', 'Delivery and care', s.productPage.delivery, { area: true, cls: 'wide' })}</div></section>${savebar()}</form>
       <section class="panel" style="margin-top:32px"><h2>Your password</h2><form data-password class="grid">${field('current', 'Current password', '', { type: 'password', attrs: 'required autocomplete="current-password"' })}${field('next', 'New password (at least 8 characters)', '', { type: 'password', attrs: 'required minlength="8" autocomplete="new-password"' })}<div class="wide"><button class="btn">Change password</button></div></form></section>`;
     saves(main, async (form) => {
       const v = values(form);
       await api('PUT', '/admin/settings', { settings: {
-        contact: { phone: v.phone, whatsapp: v.whatsapp, email: v.email }, delivery: { dhaka: v.dhaka, outside: v.outside }, payment: { cod: v.cod, bkash: v.bkash, nagad: v.nagad },
+        contact: { phone: v.phone, whatsapp: v.whatsapp, email: v.email }, delivery: { dhaka: v.dhaka, outside: v.outside }, payment: { cod: v.cod, bkash: v.bkash, nagad: v.nagad }, advance: { standard: v.standard, custom: v.custom }, tutorial: { video: v.video },
         offer: { enabled: v.offerOn, percent: Number(v.percent) }, productPage: { imageNote: v.imageNote, joinery: v.joinery, delivery: v.delivery, points: [0, 1, 2].map((i) => ({ title: v[`pt${i}`], text: v[`px${i}`] })).filter((p) => p.title) }
       } });
       toast('Settings saved. The site shows them within a minute.');

@@ -8,7 +8,7 @@
 
   const PRODUCTS = window.SAKAN_PRODUCTS || [];
   const CATEGORIES = window.SAKAN_CATEGORIES || [];
-  const SHOP = window.SAKAN_SHOP || { ordering: false, offer: {}, contact: {}, delivery: {}, payment: {}, productPage: { points: [] }, rooms: [] };
+  const SHOP = window.SAKAN_SHOP || { ordering: false, offer: {}, contact: {}, delivery: {}, payment: {}, advance: { standard: 10, custom: 50 }, productPage: { points: [] }, rooms: [] };
   const PAGE = document.body.dataset.page || 'home';
 
   const params = new URLSearchParams(window.location.search);
@@ -65,6 +65,15 @@
   const offerPill = OFFER ? `<span class="offer-pill">${OFFER}% OFF</span>` : '';
   const wasPrice = (price) => (OFFER ? `<span class="price-regular">${formatTaka(getRegularPrice(price))}</span>` : '');
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  const advanceRate = (p) => p.advance ?? SHOP.advance.standard;
+  const advanceOf = (price, rate) => Math.round((price * rate) / 100);
+  const WHATSAPP_ICON = '<svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.25l-.3-.18-2.95.77.79-2.87-.2-.31A8.2 8.2 0 0 1 12 3.8Zm-3.3 4c-.2 0-.5.08-.75.35-.26.28-1 .96-1 2.35s1.02 2.73 1.16 2.92c.14.19 2 3.05 4.84 4.28 2.4.94 2.88.76 3.4.71.52-.05 1.68-.69 1.91-1.35.24-.66.24-1.23.17-1.35-.07-.12-.26-.19-.54-.33-.28-.14-1.68-.83-1.94-.92-.26-.1-.45-.14-.64.14-.19.28-.73.92-.9 1.11-.17.19-.33.21-.61.07-.28-.14-1.2-.44-2.28-1.4-.84-.75-1.41-1.68-1.58-1.96-.16-.28-.02-.44.13-.58.13-.13.28-.33.42-.5.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.5-.07-.14-.64-1.54-.87-2.1-.23-.55-.46-.48-.64-.48l-.54-.01Z"/></svg>';
+  /** A WhatsApp chat with the message already typed, or null while the shop has no WhatsApp number. */
+  const whatsappLink = (message) => {
+    const number = String(SHOP.contact.whatsapp || '').replace(/\D/g, '').replace(/^01/, '8801');
+    return number ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null;
+  };
 
   /** Calls the shop's API; throws an Error with a message fit to show. */
   async function api(method, path, body) {
@@ -697,10 +706,6 @@
           <button type="button" class="btn btn-primary" style="flex:1;" id="pdpAddCartBtn" ${p.inStock ? '' : 'disabled'}>
             ${p.inStock ? `Add to Cart · <span class="num">${formatTaka(activePrice)}</span>` : 'Out of stock'}
           </button>
-        </div>
-
-        <div class="pdp-secondary-row">
-          <a href="/contact?model=${encodeURIComponent(p.sku + ' — ' + p.name)}" class="btn btn-secondary" style="flex:1;">Request Custom Size</a>
           <button type="button" class="icon-btn" data-wishlist="${p.id}" aria-label="Save to wishlist" aria-pressed="${isSaved}" style="border:1px solid var(--border-medium);" title="Save to Wishlist">
             <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
@@ -712,6 +717,16 @@
               <path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path>
             </svg>
           </button>
+        </div>
+
+        <dl class="pdp-terms">
+          <div><dt>Advance to start</dt><dd><strong class="num">${formatTaka(advanceOf(activePrice, advanceRate(p)))}</strong> (${advanceRate(p)}%), the rest on delivery</dd></div>
+          <div><dt>Delivery</dt><dd>${SHOP.delivery.dhaka === 0 && SHOP.delivery.outside === 0 ? 'Free to the entrance of your building' : 'To the entrance of your building'}. Carrying upstairs and set-up cost extra.</dd></div>
+        </dl>
+
+        <div class="pdp-custom">
+          <div><strong>Want another size, colour or design?</strong><p>Talk to us first and we agree the price together. Custom orders need ${SHOP.advance.custom}% in advance.</p></div>
+          ${customButton(p)}
         </div>
 
         <div class="pdp-accordions">
@@ -843,6 +858,12 @@
     `;
   }
 
+  function customButton(p) {
+    const chat = whatsappLink(`Hello SAKAN, I want to customise this piece:\n${p.name} (${p.sku}), ${getWoodLabel(state.pdpWood)}\n${window.location.origin}/product/${p.slug}\n\nThe size, colour or design I want: `);
+    return chat ? `<a class="btn btn-whatsapp" href="${escapeHtml(chat)}" target="_blank" rel="noopener">${WHATSAPP_ICON}Customise on WhatsApp</a>`
+      : `<a class="btn btn-secondary" href="/contact?model=${encodeURIComponent(`${p.sku} — ${p.name}`)}">Ask for a custom order</a>`;
+  }
+
   function addToCart(productId, wood, qty = 1) {
     const p = PRODUCTS.find((item) => item.id === Number(productId));
     if (!p) return;
@@ -885,6 +906,11 @@
       return sum + (p ? p[item.wood] * item.qty : 0);
     }, 0);
   }
+
+  const getCartAdvance = () => Math.round(state.cart.reduce((sum, item) => {
+    const p = PRODUCTS.find((x) => x.id === item.id);
+    return sum + (p ? (p[item.wood] * item.qty * advanceRate(p)) / 100 : 0);
+  }, 0));
 
   function getCartRegularTotal() {
     return state.cart.reduce((sum, item) => {
@@ -964,6 +990,7 @@
         <span>Subtotal</span>
         <strong>${formatTaka(total)}</strong>
       </div>
+      <div class="cart-summary-line cart-advance"><span>Advance to start work</span><strong class="num">${formatTaka(getCartAdvance())}</strong></div>
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-primary" style="flex:1;" id="openCheckoutBtn" ${state.cart.some((i) => !PRODUCTS.find((p) => p.id === i.id)?.inStock) ? 'disabled' : ''}>Checkout</button>
         <button type="button" class="btn btn-secondary" id="clearCartBtn">Clear</button>
@@ -972,7 +999,11 @@
   }
 
   /* ---------- Checkout ---------- */
-  const PAYMENTS = { cod: 'Cash on delivery', bkash: 'bKash', nagad: 'Nagad' };
+  const PAYMENTS = { cod: 'After you call me', bkash: 'bKash', nagad: 'Nagad' };
+  /** How an order is paid, in words. Orders from before advances were paid on delivery. */
+  const paymentText = (order) => (!order.advance ? (order.payment === 'cod' ? 'Cash on delivery' : PAYMENTS[order.payment]) : `Advance ${order.payment === 'cod' ? 'after we call you' : `by ${PAYMENTS[order.payment]}`}, the rest on delivery`);
+  const advanceText = (order) => (order.advancePaid ? 'Advance received' : order.paymentRef ? 'Advance sent, being checked' : 'Advance to pay');
+  const invoiceButton = (order, style = 'btn-secondary') => `<a class="btn ${style}" href="/api/orders/${encodeURIComponent(order.number)}/invoice" download>Download invoice (PDF)</a>`;
   let checkoutKey = '';
 
   function deliveryText(zone) {
@@ -996,7 +1027,7 @@
     const user = state.user?.role === 'customer' ? state.user : null;
     const value = (key) => escapeHtml(user?.[key]);
     const zone = user?.zone || 'dhaka';
-    const methods = Object.keys(PAYMENTS).filter((key) => SHOP.payment[key]);
+    const methods = ['bkash', 'nagad', 'cod'].filter((key) => SHOP.payment[key]);
 
     body.innerHTML = `
       <form id="checkoutForm" class="checkout">
@@ -1005,22 +1036,27 @@
         <div class="form-grid">
           <div class="form-field"><label for="coName">Full name</label><input type="text" id="coName" name="name" class="input-field" required maxlength="120" autocomplete="name" value="${value('name')}"></div>
           <div class="form-field"><label for="coPhone">Mobile number</label><input type="tel" id="coPhone" name="phone" class="input-field" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" value="${value('phone')}"></div>
+          <div class="form-field form-field--full"><label for="coEmail">Email (optional)</label><input type="email" id="coEmail" name="email" class="input-field" autocomplete="email" value="${value('email')}">${SHOP.mail ? '<small class="field-hint">We email your invoice here. You can also download it after ordering.</small>' : ''}</div>
           <div class="form-field form-field--full"><label for="coAddr">Delivery address</label><textarea id="coAddr" name="address" class="input-field" rows="2" required maxlength="500" autocomplete="street-address" placeholder="House, road, area, district">${value('address')}</textarea></div>
         </div>
         <fieldset class="choice-set"><legend>Delivery area</legend>
           ${[['dhaka', 'Inside Dhaka'], ['outside', 'Outside Dhaka']].map(([key, label]) => `
             <label class="choice"><input type="radio" name="zone" value="${key}" ${key === zone ? 'checked' : ''}><span>${label}<small class="num">${deliveryText(key)}</small></span></label>`).join('')}
         </fieldset>
-        <fieldset class="choice-set"><legend>Payment</legend>
-          ${methods.map((key, i) => `<label class="choice"><input type="radio" name="payment" value="${key}" ${i ? '' : 'checked'}><span>${PAYMENTS[key]}</span></label>`).join('')}
+        <fieldset class="choice-set"><legend>Delivery stops at the entrance of your building. Need more help? We agree the extra charge with you by phone.</legend>
+          <label class="choice"><input type="checkbox" name="carry" id="coCarry"><span>Carry it to my floor<small>Extra charge</small></span></label>
+          <label class="choice"><input type="checkbox" name="setup"><span>Set it up for me<small>Extra charge</small></span></label>
+        </fieldset>
+        <div class="form-field" id="coFloorField" hidden><label for="coFloor">Which floor, and is there a lift?</label><input type="text" id="coFloor" name="floor" class="input-field" maxlength="80" placeholder="Example: 4th floor, no lift"></div>
+        <fieldset class="choice-set"><legend>How will you pay the advance of <strong class="num">${formatTaka(getCartAdvance())}</strong>?</legend>
+          ${methods.map((key, i) => `<label class="choice"><input type="radio" name="payment" value="${key}" ${i ? '' : 'checked'}><span>${PAYMENTS[key]}${key === 'cod' ? '<small>We tell you how to pay</small>' : ''}</span></label>`).join('')}
         </fieldset>
         <div class="form-field" id="coRefField" hidden>
           <p class="checkout-pay" id="coPayNote"></p>
           <label for="coRef">Transaction ID</label><input type="text" id="coRef" name="paymentRef" class="input-field" maxlength="60" autocomplete="off">
         </div>
-        <details class="checkout-more"><summary>Add email or a note (optional)</summary>
+        <details class="checkout-more"><summary>Add a note (optional)</summary>
           <div class="form-grid">
-            <div class="form-field form-field--full"><label for="coEmail">Email</label><input type="email" id="coEmail" name="email" class="input-field" autocomplete="email" value="${value('email')}"></div>
             <div class="form-field form-field--full"><label for="coNote">Note for us</label><textarea id="coNote" name="note" class="input-field" rows="2" maxlength="1000"></textarea></div>
           </div>
         </details>
@@ -1035,18 +1071,25 @@
   function syncCheckout() {
     const form = $('#checkoutForm');
     if (!form) return;
-    const { zone, payment } = Object.fromEntries(new FormData(form));
+    const { zone, payment, carry, setup } = Object.fromEntries(new FormData(form));
+    $('#coFloorField').hidden = !carry;
+    $('#coFloor').required = Boolean(carry);
+    const total = getCartTotal() + (SHOP.delivery[zone] || 0);
+    const advance = getCartAdvance();
     const mobile = payment !== 'cod';
     $('#coRefField').hidden = !mobile;
     $('#coRef').required = mobile;
-    if (mobile) $('#coPayNote').textContent = `Send the payment to our ${PAYMENTS[payment]} number ${SHOP.payment[payment]}, then type the Transaction ID here.`;
+    if (mobile) $('#coPayNote').textContent = `Send ${formatTaka(advance)} to our ${PAYMENTS[payment]} number ${SHOP.payment[payment]}, then type the Transaction ID here.`;
     const rows = state.cart.map((item) => {
       const p = PRODUCTS.find((x) => x.id === item.id);
       return `<div><span>${p.name} <small>${getWoodLabel(item.wood)} × ${item.qty}</small></span><span class="num">${formatTaka(p[item.wood] * item.qty)}</span></div>`;
     }).join('');
     $('#coSummary').innerHTML = `${rows}
-      <div><span>Delivery</span><span class="num">${deliveryText(zone)}</span></div>
-      <div class="checkout-total"><strong>Total${SHOP.delivery[zone] == null ? ' before delivery' : ''}</strong><strong class="num">${formatTaka(getCartTotal() + (SHOP.delivery[zone] || 0))}</strong></div>`;
+      <div><span>Delivery to your building</span><span class="num">${deliveryText(zone)}</span></div>
+      ${carry || setup ? `<div><span>${[carry && 'Carrying', setup && 'Set-up'].filter(Boolean).join(' and ')}</span><span>We confirm by phone</span></div>` : ''}
+      <div class="checkout-total"><strong>Total${SHOP.delivery[zone] == null ? ' before delivery' : ''}</strong><strong class="num">${formatTaka(total)}</strong></div>
+      <div class="checkout-advance"><strong>Advance</strong><strong class="num">${formatTaka(advance)}</strong></div>
+      <div><span>Pay on delivery</span><span class="num">${formatTaka(total - advance)}</span></div>`;
   }
 
   /** Shows a form's error, and keeps its button from being pressed twice while it sends. */
@@ -1069,7 +1112,7 @@
   function placeOrder(form) {
     return submitForm(form, $('#coError'), async (fields) => {
       const sent = state.cart.map((i) => ({ ...i }));
-      const { order } = await api('POST', '/orders', { ...fields, clientKey: checkoutKey, items: sent, expectedSubtotal: getCartTotal() });
+      const { order, emailing } = await api('POST', '/orders', { ...fields, clientKey: checkoutKey, items: sent, expectedSubtotal: getCartTotal() });
       state.cart = [];
       saveState();
       updateHeaderBadges();
@@ -1079,11 +1122,18 @@
         <div class="order-done">
           <p>Thank you, ${escapeHtml(order.name)}. We have your order and will call <strong class="num">${escapeHtml(order.phone)}</strong> to confirm it.</p>
           <p class="order-number"><small>Order number</small><strong class="num">${escapeHtml(order.number)}</strong></p>
-          <p>Total ${order.delivery === null ? 'before delivery' : ''} <strong class="num">${formatTaka(order.total)}</strong> · ${PAYMENTS[order.payment]}</p>
+          <div class="checkout-summary">
+            <div><span>Total${order.delivery === null ? ' before delivery' : ''}</span><strong class="num">${formatTaka(order.total)}</strong></div>
+            <div class="checkout-advance"><strong>${advanceText(order)}</strong><strong class="num">${formatTaka(order.advance)}</strong></div>
+            <div><span>Pay on delivery</span><span class="num">${formatTaka(order.total - order.advance)}</span></div>
+          </div>
+          <p>${order.payment === 'cod' ? 'We start work once we receive the advance. We tell you how to pay it when we call.' : 'We check your payment and then start work.'}</p>
+          ${emailing ? `<p>We are also emailing the invoice to <strong>${escapeHtml(order.email)}</strong>.</p>` : ''}
           <p class="order-hint">${state.user ? 'You can follow this order in your account any time.' : 'You can follow this order on this device any time. On another device, use this number and your mobile number.'}</p>
-          <div class="order-actions"><a class="btn btn-primary" href="${state.user ? '/account' : `/account?order=${encodeURIComponent(order.number)}#track`}">See order status</a>
+          <div class="order-actions">${invoiceButton(order, 'btn-primary')}<a class="btn btn-secondary" href="${state.user ? '/account' : `/account?order=${encodeURIComponent(order.number)}#track`}">See order status</a>
           <button type="button" class="btn btn-secondary" id="copyOrderBtn" data-number="${escapeHtml(order.number)}">Copy number</button></div>
         </div>`;
+      for (let box = $('#checkoutBody'); box; box = box.parentElement) { box.scrollTop = 0; if (box.id === 'checkoutDialog') break; }
     });
   }
 
@@ -1121,7 +1171,7 @@
     }
   }
   const signedIn = SHOP.ordering ? api('GET', '/me').then(({ user }) => { setUser(user); return user; }).catch(() => null) : Promise.resolve(null);
-  window.SAKAN_APP = { api, setUser, signedIn, submitForm, formatTaka, escapeHtml, showToast, getWoodLabel, openCheckout: openCheckoutModal, cartSize: () => state.cart.length, PAYMENTS };
+  window.SAKAN_APP = { api, setUser, signedIn, submitForm, formatTaka, escapeHtml, showToast, getWoodLabel, openCheckout: openCheckoutModal, cartSize: () => state.cart.length, paymentText, advanceText, invoiceButton };
 
   function toggleWishlist(productId) {
     const id = Number(productId);

@@ -30,6 +30,8 @@ function visitor() {
     return { status: response.status, headers: response.headers, text, data, cookie: set };
   };
 }
+const { useMailer } = await import('../lib/mail.mjs');
+const sent = [];
 const guest = visitor();
 const admin = visitor();
 const rahim = { name: 'Rahim Uddin', phone: '+880 1712-345678', password: 'long password' };
@@ -69,7 +71,8 @@ test('a guest can order, and the server sets the price', async () => {
   const { status, data } = await guest('POST', '/api/orders', body);
   assert.equal(status, 200);
   assert.equal(data.order.total, unit * 2);
-  assert.equal(data.order.delivery, null);
+  assert.equal(data.order.delivery, 0, 'free to the building');
+  assert.equal(data.order.advance, Math.round(unit * 2 * 0.1));
   assert.equal('adminNote' in data.order, false);
   const again = await guest('POST', '/api/orders', body);
   assert.equal(again.data.order.number, data.order.number, 'the same checkout makes one order');
@@ -191,7 +194,7 @@ test('the admin can edit orders, and totals follow', async () => {
   const { orders } = (await admin('GET', '/api/admin/orders?q=karim')).data;
   assert.ok(orders.length >= 2);
   const { order } = (await admin('GET', `/api/admin/orders/${orders[0].id}`)).data;
-  const edit = { ...order, status: 'confirmed', paid: true, delivery: 1500, discount: 500, adminNote: 'secret', items: [{ id: order.items[0].id, qty: 1, price: 10000 }] };
+  const edit = { ...order, status: 'confirmed', paid: true, delivery: 1500, discount: 500, advance: 1000, adminNote: 'secret', items: [{ id: order.items[0].id, qty: 1, price: 10000 }] };
   const saved = await admin('PUT', `/api/admin/orders/${order.id}`, edit);
   assert.equal(saved.data.order.total, 11000);
   const tracked = await guest('POST', '/api/orders/track', { number: order.number, phone: order.phone });
@@ -284,4 +287,92 @@ test('the dashboard adds up days and statuses, and leaves cancelled orders out o
   assert.equal(add(data.days.map((d) => d.total)), real.total);
   assert.equal(add(Object.values(data.statuses)), real.n);
   assert.ok(data.recent.every((o) => o.photos.length));
+});
+
+test('the advance follows each product, and carrying is agreed later', async () => {
+  const [bed, dressing] = [await priceOf(1, 'mahogany'), await priceOf(6, 'mahogany')];
+  const items = [{ id: 1, wood: 'mahogany', qty: 1 }, { id: 6, wood: 'mahogany', qty: 2 }];
+  const body = checkout({ items, expectedSubtotal: bed + dressing * 2, carry: 'on', advance: 1 });
+  assert.equal((await visitor()('POST', '/api/orders', body)).status, 400, 'which floor?');
+  const { data: { order } } = await visitor()('POST', '/api/orders', { ...body, floor: '4th, no lift', setup: 'on' });
+  assert.equal(order.advance, Math.round(bed * 0.1 + dressing * 2 * 0.2));
+  assert.deepEqual([order.carry, order.floor, order.setup, order.serviceFee, order.total], [true, '4th, no lift', true, null, bed + dressing * 2 + order.delivery]);
+
+  const { orders: [{ id }] } = (await admin('GET', `/api/admin/orders?q=${order.number}`)).data;
+  const { order: full } = (await admin('GET', `/api/admin/orders/${id}`)).data;
+  const saved = await admin('PUT', `/api/admin/orders/${id}`, { ...full, serviceFee: 1500, advancePaid: true });
+  assert.deepEqual([saved.data.order.total, saved.data.order.advance, saved.data.order.advancePaid], [order.total + 1500, order.advance, true]);
+  assert.equal((await admin('PUT', `/api/admin/orders/${id}`, { ...full, advance: 9999999 })).status, 400);
+});
+
+test('an invoice opens only for people who may see the order', async () => {
+  const mine = visitor();
+  const { number } = (await mine('POST', '/api/orders', checkout({ name: 'মোঃ করিম', expectedSubtotal: (await priceOf(1, 'teak')) * 2 }))).data.order;
+  const path = `/api/orders/${number}/invoice`;
+  const pdf = await mine('GET', path);
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  assert.match(pdf.headers.get('content-disposition'), new RegExp(`^attachment; filename="SAKAN-${number}.pdf"$`));
+  assert.ok(pdf.text.startsWith('%PDF-'));
+  assert.equal((await admin('GET', path)).status, 200);
+  const other = visitor();
+  assert.equal((await other('GET', path)).status, 404);
+  await other('POST', '/api/register', { ...rahim, phone: '01755555555' });
+  assert.equal((await other('GET', path)).status, 404);
+});
+
+test('the invoice is emailed only when there is an address, and a broken mail server never stops an order', async () => {
+  const body = async (extra) => checkout({ expectedSubtotal: (await priceOf(1, 'teak')) * 2, ...extra });
+  assert.equal((await visitor()('POST', '/api/orders', await body({ email: 'a@b.example' }))).data.emailing, false, 'not set up yet');
+  useMailer({ sendMail: async (message) => { sent.push(message); } });
+  await admin('PUT', '/api/admin/settings', { settings: { contact: { phone: '', whatsapp: '01712345678', email: 'shop@sakan.example' } } });
+  const wait = async (n) => { for (let i = 0; i < 100 && sent.length < n; i += 1) await new Promise((r) => setTimeout(r, 20)); };
+
+  const without = await visitor()('POST', '/api/orders', await body());
+  assert.equal(without.data.emailing, false);
+  await wait(1);
+  assert.deepEqual(sent.map((m) => m.to), ['shop@sakan.example']);
+
+  sent.length = 0;
+  const order = await body({ email: 'karim@example.com', name: '<b>Karim</b>' });
+  const buyer = visitor();
+  const { data } = await buyer('POST', '/api/orders', order);
+  assert.equal(data.emailing, true);
+  await wait(2);
+  const letter = sent.find((m) => m.to.address === 'karim@example.com');
+  assert.equal(letter.attachments[0].filename, `SAKAN-${data.order.number}.pdf`);
+  assert.equal(letter.attachments[0].content.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(!letter.html.includes('<b>Karim'));
+  await buyer('POST', '/api/orders', order);
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(sent.length, 2, 'sending the same order twice emails it once');
+
+  useMailer({ sendMail: async () => { throw new Error('mail server is down'); } });
+  assert.equal((await visitor()('POST', '/api/orders', await body({ email: 'c@d.example' }))).status, 200);
+  const [{ id }] = (await admin('GET', `/api/admin/orders?q=${data.order.number}`)).data.orders;
+  assert.equal((await admin('POST', `/api/admin/orders/${id}/email`, {})).status, 502);
+  useMailer(undefined);
+  assert.equal((await admin('POST', `/api/admin/orders/${id}/email`, {})).status, 409);
+});
+
+test('the admin writes up a custom order with half in advance', async () => {
+  const body = { name: 'Nadia', phone: '01811111111', address: 'Sylhet', zone: 'outside', advance: 50, serviceFee: '', items: [{ name: 'Wardrobe', detail: '8 feet, three doors', wood: 'teak', price: 90001, qty: 1 }, { name: 'King bed', price: 50000, qty: 1, wood: 'mahogany', productId: '1' }] };
+  assert.equal((await guest('POST', '/api/admin/orders', body)).status, 401);
+  assert.equal((await admin('POST', '/api/admin/orders', { ...body, items: [] })).status, 400);
+  const { order } = (await admin('POST', '/api/admin/orders', body)).data;
+  assert.deepEqual([order.custom, order.status, order.total, order.advance, order.items[0].detail], [true, 'confirmed', 140001, 70001, '8 feet, three doors']);
+  assert.ok(order.items.every((i) => i.image));
+  assert.equal((await visitor()('POST', '/api/orders/track', { number: order.number, phone: '01811111111' })).data.order.total, 140001);
+});
+
+test('how to order follows the settings', async () => {
+  const save = (settings) => admin('PUT', '/api/admin/settings', { settings });
+  assert.equal((await save({ tutorial: { video: 'https://evil.example/watch?v=abcdefghijk' } })).status, 400);
+  assert.equal((await save({ advance: { standard: 101, custom: 50 } })).status, 400);
+  await save({ tutorial: { video: 'https://youtu.be/abcdefghijk?si=x' }, advance: { standard: 15, custom: 60 }, payment: { cod: true, bkash: '01712345678', nagad: '' } });
+  const { text } = await guest('GET', '/contact');
+  for (const part of ['youtube-nocookie.com/embed/abcdefghijk', '<dt>15%</dt>', '<dt>20%</dt><dd>Classic Solid Wood Dressing Table', '<dt>60%</dt>', 'Send it by bKash at checkout', 'https://wa.me/8801712345678?text=']) assert.ok(text.includes(part), part);
+  assert.ok(!text.includes('<!--howto'));
+  await save({ tutorial: { video: '' } });
+  assert.ok(!(await guest('GET', '/contact')).text.includes('<iframe'));
 });

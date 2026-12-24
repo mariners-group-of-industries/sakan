@@ -113,6 +113,8 @@
 .order-foot dl { margin: 0; }
 .order-foot dl div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
 .order-foot dd { margin: 0; text-align: right; }
+.order-foot .btn { margin-top: 2px; white-space: normal; }
+.order-foot .is-advance { color: var(--accent); font-weight: 600; }
 .order-foot .is-total { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border-medium); font-size: var(--text-lg); font-weight: 700; }
 .orders-empty { display: grid; justify-items: start; gap: 14px; padding: clamp(28px, 4vw, 48px); border-radius: var(--radius-panel); background: var(--bg-subtle); }
 .orders-empty p { margin: 0; max-width: 44ch; color: var(--ink-secondary); }

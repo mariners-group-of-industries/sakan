@@ -1,7 +1,7 @@
 /** Account page: sign in, register, orders, details and order tracking. */
 (() => {
   'use strict';
-  const { api, setUser, signedIn, submitForm, formatTaka, escapeHtml: esc, showToast, getWoodLabel, openCheckout, cartSize, PAYMENTS } = window.SAKAN_APP;
+  const { api, setUser, signedIn, submitForm, formatTaka, escapeHtml: esc, showToast, getWoodLabel, openCheckout, cartSize, paymentText, advanceText, invoiceButton } = window.SAKAN_APP;
   const page = document.getElementById('accountPage');
   const root = document.getElementById('accountRoot');
   const track = document.getElementById('accountTrack');
@@ -48,14 +48,16 @@
           ${order.status === 'cancelled' ? '<p class="order-cancelled">This order was cancelled.</p>'
             : `<ol class="order-steps">${STEPS.map(([, label], i) => `<li class="${i <= at ? 'is-done' : ''}" ${i === at ? 'aria-current="step"' : ''}><i>${ICONS.check}</i>${label}</li>`).join('')}</ol>`}
           <ul class="order-items">${order.items.map((i) => `
-            <li><img src="${photo(i)}" alt="" width="76" height="58" loading="lazy"><span>${esc(i.name)}<small>${getWoodLabel(i.wood)} × ${i.qty}</small></span><span class="num">${formatTaka(i.price * i.qty)}</span></li>`).join('')}</ul>
+            <li><img src="${photo(i)}" alt="" width="76" height="58" loading="lazy"><span>${esc(i.name)}<small>${getWoodLabel(i.wood)} × ${i.qty}${i.detail ? `. ${esc(i.detail)}` : ''}</small></span><span class="num">${formatTaka(i.price * i.qty)}</span></li>`).join('')}</ul>
           <div class="order-foot">
-            <div><h4>Deliver to</h4><p>${esc(order.address)}</p><h4>Payment</h4><p>${PAYMENTS[order.payment] || esc(order.payment)}${order.paid ? ', paid' : ''}</p></div>
+            <div><h4>Deliver to</h4><p>${esc(order.address)}</p><h4>Payment</h4><p>${order.paid ? 'Paid in full' : paymentText(order)}</p>${invoiceButton(order)}</div>
             <dl>
               <div><dt>Items</dt><dd class="num">${formatTaka(order.subtotal)}</dd></div>
               <div><dt>Delivery</dt><dd class="num">${order.delivery === null ? 'We confirm by phone' : order.delivery ? formatTaka(order.delivery) : 'Free'}</dd></div>
+              ${order.carry || order.setup || order.serviceFee ? `<div><dt>${[order.carry && 'Carrying', order.setup && 'Set-up'].filter(Boolean).join(' and ') || 'Carrying and set-up'}</dt><dd class="num">${order.serviceFee === null ? 'We confirm by phone' : formatTaka(order.serviceFee)}</dd></div>` : ''}
               ${order.discount ? `<div><dt>Discount</dt><dd class="num">−${formatTaka(order.discount)}</dd></div>` : ''}
               <div class="is-total"><dt>Total</dt><dd class="num">${formatTaka(order.total)}</dd></div>
+              ${order.advance && !order.paid ? `<div class="is-advance"><dt>${advanceText(order)}</dt><dd class="num">${formatTaka(order.advance)}</dd></div><div><dt>Pay on delivery</dt><dd class="num">${formatTaka(order.total - order.advance)}</dd></div>` : ''}
             </dl>
           </div>
         </div>
