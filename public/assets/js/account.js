@@ -102,10 +102,10 @@
     root.innerHTML = `<div class="account-gate">
       <div class="account-switch"><button type="button" data-mode="login" aria-pressed="${!joining}">Sign in</button><button type="button" data-mode="register" aria-pressed="${joining}">Create account</button></div>
       <h2>${joining ? 'Create your account' : 'Welcome back'}</h2>
-      <p class="account-help">${checkout ? 'You will go straight back to checkout. Your cart is kept.' : joining ? 'Keep your orders and delivery details in one place.' : 'Sign in with your mobile number.'}</p>
+      <p class="account-help">${checkout ? 'You will go straight back to checkout. Your cart is kept.' : joining ? 'Keep your orders and delivery details in one place.' : 'Sign in with your mobile number. SAKAN staff can use their email.'}</p>
       <form data-form="${mode}">
         ${joining ? field('name', 'Full name', 'required maxlength="120" autocomplete="name"') : ''}
-        ${field('phone', 'Mobile number', 'required type="tel" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX"')}
+        ${joining ? field('phone', 'Mobile number', 'required type="tel" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX"') : field('login', 'Mobile number', 'required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="01XXXXXXXXX"')}
         ${joining ? field('email', 'Email (optional)', 'type="email" autocomplete="email"') : ''}
         ${field('password', joining ? 'Password (at least 8 characters)' : 'Password', `required type="password" ${joining ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'}`)}
         ${problem}
@@ -178,11 +178,14 @@
   }
 
   function enter(next) {
+    const checkout = params.get('next') === 'checkout' && cartSize();
+    // The shop's team works in the admin panel.
+    if (next.role !== 'customer' && !checkout) return location.assign('/admin');
     user = next;
     setUser(user);
     showUser();
     window.scrollTo(0, 0);
-    if (params.get('next') === 'checkout' && cartSize()) openCheckout();
+    if (checkout) openCheckout();
   }
 
   const forms = {

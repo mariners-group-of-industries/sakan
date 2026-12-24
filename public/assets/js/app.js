@@ -1766,6 +1766,39 @@
     }
   });
 
+  // The how-to-order film: one large play button first, then the browser's own controls.
+  for (const box of $$('[data-film]')) {
+    const video = $('video', box);
+    const play = $('.film-play', box);
+    const steps = $$('[data-film-steps] button');
+    video.controls = false;
+    play.hidden = false;
+    const start = (at) => {
+      const jump = () => { video.currentTime = at; };
+      if (at !== undefined) {
+        if (video.readyState) jump();
+        else video.addEventListener('loadedmetadata', jump, { once: true });
+      }
+      video.controls = true;
+      play.hidden = true;
+      video.play().catch(() => {});
+    };
+    play.addEventListener('click', () => {
+      start();
+      video.focus();
+    });
+    for (const step of steps) {
+      step.addEventListener('click', () => {
+        start(Number(step.dataset.at));
+        box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
+    video.addEventListener('timeupdate', () => {
+      const now = steps.findLast((step) => video.currentTime >= Number(step.dataset.at));
+      for (const step of steps) step.toggleAttribute('aria-current', step === now);
+    });
+  }
+
   // Pre-fill model on contact.html if navigated from a product page
   const prefillModel = params.get('model');
   const inqMessage = $('#inqMessage');

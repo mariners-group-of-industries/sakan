@@ -7,7 +7,7 @@ import { localDatabase } from './local-db.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
-const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp4': 'video/mp4' };
 
 export async function startSite({ port = 5500, dataDir = path.join(ROOT, '.data'), setupKey = 'local-setup' } = {}) {
   process.env.ADMIN_SETUP_KEY ||= setupKey;
@@ -16,7 +16,16 @@ export async function startSite({ port = 5500, dataDir = path.join(ROOT, '.data'
   const server = http.createServer((req, res) => {
     const file = path.join(PUBLIC, decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (file.startsWith(PUBLIC + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      const headers = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes' };
+      // Video players ask for one part at a time.
+      const { size } = fs.statSync(file);
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (range && Number(range[1]) < size) {
+        const [start, end] = [Number(range[1]), Math.min(Number(range[2] || size), size - 1)];
+        res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+        return fs.createReadStream(file, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { ...headers, 'Content-Length': size });
       return fs.createReadStream(file).pipe(res);
     }
     return handler(req, res);

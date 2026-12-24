@@ -175,6 +175,12 @@ test('an admin can sign in by email, a customer with the same email cannot', asy
   assert.equal((await boss('POST', '/api/admin/login', { login: address, password: rahim.password })).status, 401);
   assert.equal((await boss('POST', '/api/admin/login', { login: address, password: 'boss password' })).status, 200);
   assert.equal((await boss('GET', '/api/admin/summary')).status, 200);
+  // The same email opens the panel from the shop's own sign-in page; a customer's email does not work there.
+  const atShop = visitor();
+  assert.equal((await atShop('POST', '/api/login', { login: address, password: rahim.password })).status, 401);
+  assert.equal((await atShop('POST', '/api/login', { login: address, password: 'boss password' })).data.user.role, 'admin');
+  assert.equal((await atShop('GET', '/api/admin/summary')).status, 200);
+  assert.equal((await visitor()('POST', '/api/login', { login: '01788888888', password: rahim.password })).data.user.role, 'customer');
   assert.equal((await admin('GET', '/api/admin/customers?q=boss')).data.customers.length, 1, 'the team is not in the list of customers');
 });
 
@@ -387,7 +393,13 @@ test('how to order follows the settings', async () => {
   for (const part of ['youtube-nocookie.com/embed/abcdefghijk', '<dt>15%</dt>', '<dt>20%</dt><dd>Classic Solid Wood Dressing Table', '<dt>60%</dt>', 'Send it by bKash at checkout', 'https://wa.me/8801712345678?text=']) assert.ok(text.includes(part), part);
   assert.ok(!text.includes('<!--howto'));
   await save({ tutorial: { video: '' } });
-  assert.ok(!(await guest('GET', '/contact')).text.includes('<iframe'));
+  for (const page of ['/', '/contact']) {
+    const { text: html } = await guest('GET', page);
+    assert.ok(html.includes('/assets/video/how-to-order.mp4') && !html.includes('<iframe') && !html.includes('film-section'), page);
+  }
+  await save({ tutorial: { video: '', hide: true } });
+  for (const page of ['/', '/contact']) assert.ok(!/how-to-order\.mp4|film-guide|VideoObject/.test((await guest('GET', page)).text), page);
+  await save({ tutorial: { video: '', hide: false } });
 });
 
 test('staff can do only what was ticked for them, whatever they send', async () => {
