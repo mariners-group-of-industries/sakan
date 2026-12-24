@@ -313,7 +313,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(250, 247, 242, 0.97);
+  background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--border-hairline);
   transition: box-shadow var(--dur-base) var(--ease);
 }
