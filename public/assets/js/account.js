@@ -1,101 +1,161 @@
-/** Account page: sign in, register, orders, profile and order tracking. */
+/** Account page: sign in, register, orders, details and order tracking. */
 (() => {
   'use strict';
   const { api, setUser, signedIn, submitForm, formatTaka, escapeHtml: esc, showToast, getWoodLabel, openCheckout, cartSize, PAYMENTS } = window.SAKAN_APP;
+  const page = document.getElementById('accountPage');
   const root = document.getElementById('accountRoot');
+  const track = document.getElementById('accountTrack');
+  const title = document.getElementById('accountTitle');
+  const pageTitle = title.textContent;
   const params = new URLSearchParams(window.location.search);
   const STEPS = [['new', 'Received'], ['confirmed', 'Confirmed'], ['making', 'Being made'], ['shipped', 'On the way'], ['delivered', 'Delivered']];
+  const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const ICONS = {
+    orders: icon('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
+    details: icon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    password: icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    track: icon('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+    signout: icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
+    admin: icon('<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>'),
+    down: icon('<path d="m6 9 6 6 6-6"/>'),
+    check: icon('<path d="m5 12 5 5 9-10"/>')
+  };
   let mode = 'login';
+  let user = null;
 
-  const field = (name, label, attributes = '', value = '') => `
-    <div class="form-field"><label for="ac-${name}">${label}</label><input class="input-field" id="ac-${name}" name="${name}" value="${esc(value)}" ${attributes}></div>`;
+  /* ---------- Pieces ---------- */
+  const field = (name, label, attributes = '', value = '') => {
+    const input = `<input class="input-field" id="ac-${name}" name="${name}" value="${esc(value)}" ${attributes}>`;
+    return `<div class="form-field"><label for="ac-${name}">${label}</label>${attributes.includes('type="password"')
+      ? `<div class="password-box">${input}<button type="button" data-reveal-password aria-label="Show password" aria-controls="ac-${name}">Show</button></div>` : input}</div>`;
+  };
   const problem = '<p class="form-error" role="alert" hidden></p>';
 
-  function orderCard(order) {
+  function orderCard(order, open) {
     const at = STEPS.findIndex(([key]) => key === order.status);
+    const pieces = order.items.reduce((n, i) => n + i.qty, 0);
+    const photo = (i) => esc(i.image.replace(/\.webp$/, '-sm.webp'));
     return `
-      <article class="order-card">
-        <header><h3 class="num">${esc(order.number)}</h3><span>${new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span></header>
-        ${order.status === 'cancelled' ? '<p class="order-cancelled">This order was cancelled.</p>'
-          : `<ol class="order-steps">${STEPS.map(([, label], i) => `<li class="${i <= at ? 'is-done' : ''}" ${i === at ? 'aria-current="step"' : ''}>${label}</li>`).join('')}</ol>`}
-        <ul class="order-items">${order.items.map((i) => `
-          <li><img src="${esc(i.image.replace(/\.webp$/, '-sm.webp'))}" alt="" width="64" height="48" loading="lazy">
-            <span>${esc(i.name)}<small>${getWoodLabel(i.wood)} × ${i.qty}</small></span><span class="num">${formatTaka(i.price * i.qty)}</span></li>`).join('')}</ul>
-        <dl class="order-sums">
-          <div><dt>Delivery</dt><dd class="num">${order.delivery === null ? 'We confirm by phone' : order.delivery ? formatTaka(order.delivery) : 'Free'}</dd></div>
-          ${order.discount ? `<div><dt>Discount</dt><dd class="num">−${formatTaka(order.discount)}</dd></div>` : ''}
-          <div class="is-total"><dt>Total</dt><dd class="num">${formatTaka(order.total)}</dd></div>
-          <div><dt>Payment</dt><dd>${PAYMENTS[order.payment] || esc(order.payment)}${order.paid ? ', paid' : ''}</dd></div>
-          <div><dt>Deliver to</dt><dd>${esc(order.address)}</dd></div>
-        </dl>
-      </article>`;
+      <details class="order-card" ${open ? 'open' : ''}>
+        <summary>
+          <span class="order-thumbs">${order.items.slice(0, 3).map((i) => `<img src="${photo(i)}" alt="" width="60" height="60" loading="lazy">`).join('')}</span>
+          <span class="order-id"><strong class="num">${esc(order.number)}</strong><span>${new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}</span></span>
+          <span class="order-sum"><strong class="num">${formatTaka(order.total)}</strong><span class="order-status is-${esc(order.status)}">${order.status === 'cancelled' ? 'Cancelled' : STEPS[at]?.[1] || ''}</span></span>
+          ${ICONS.down}
+        </summary>
+        <div class="order-body">
+          ${order.status === 'cancelled' ? '<p class="order-cancelled">This order was cancelled.</p>'
+            : `<ol class="order-steps">${STEPS.map(([, label], i) => `<li class="${i <= at ? 'is-done' : ''}" ${i === at ? 'aria-current="step"' : ''}><i>${ICONS.check}</i>${label}</li>`).join('')}</ol>`}
+          <ul class="order-items">${order.items.map((i) => `
+            <li><img src="${photo(i)}" alt="" width="76" height="58" loading="lazy"><span>${esc(i.name)}<small>${getWoodLabel(i.wood)} × ${i.qty}</small></span><span class="num">${formatTaka(i.price * i.qty)}</span></li>`).join('')}</ul>
+          <div class="order-foot">
+            <div><h4>Deliver to</h4><p>${esc(order.address)}</p><h4>Payment</h4><p>${PAYMENTS[order.payment] || esc(order.payment)}${order.paid ? ', paid' : ''}</p></div>
+            <dl>
+              <div><dt>Items</dt><dd class="num">${formatTaka(order.subtotal)}</dd></div>
+              <div><dt>Delivery</dt><dd class="num">${order.delivery === null ? 'We confirm by phone' : order.delivery ? formatTaka(order.delivery) : 'Free'}</dd></div>
+              ${order.discount ? `<div><dt>Discount</dt><dd class="num">−${formatTaka(order.discount)}</dd></div>` : ''}
+              <div class="is-total"><dt>Total</dt><dd class="num">${formatTaka(order.total)}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </details>`;
   }
 
-  const trackPanel = () => `
-    <section class="account-panel" id="track">
-      <h2>Track an order</h2>
-      <form data-form="track">
-        ${field('number', 'Order number', 'required autocomplete="off" placeholder="SK-XXXXXXXX" maxlength="20"', params.get('order') || '')}
-        ${field('trackPhone', 'Mobile number used for the order', 'required type="tel" inputmode="tel" placeholder="01XXXXXXXXX"')}
-        ${problem}<button class="btn btn-secondary" type="submit">Find order</button>
-      </form>
-      <div class="order-list" data-track-result style="margin-top:20px"></div>
-    </section>`;
+  const trackForm = () => `
+    <form class="track-form" data-form="track">
+      ${field('number', 'Order number', 'required autocomplete="off" placeholder="SK-XXXXXXXX" maxlength="20"', params.get('order') || '')}
+      ${field('trackPhone', 'Mobile number on the order', 'required type="tel" inputmode="tel" placeholder="01XXXXXXXXX"')}
+      <button class="btn btn-primary" type="submit">Find order</button>${problem}
+    </form>
+    <div class="track-result" data-track-result aria-live="polite"></div>`;
 
+  /* ---------- Signed out ---------- */
   function showGuest() {
+    user = null;
     const joining = mode === 'register';
-    const next = params.get('next') === 'checkout' ? '<p class="account-help" style="margin-bottom:16px">Sign in and you will go straight back to checkout. Your cart is kept.</p>' : '';
-    root.innerHTML = `<div class="account account--guest">
-      <section class="account-panel">
-        <div class="account-switch"><button type="button" data-mode="login" aria-pressed="${!joining}">Sign in</button><button type="button" data-mode="register" aria-pressed="${joining}">Create account</button></div>
-        ${next}
-        <form data-form="${mode}">
-          ${joining ? field('name', 'Full name', 'required maxlength="120" autocomplete="name"') : ''}
-          ${field('phone', 'Mobile number', 'required type="tel" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX"')}
-          ${joining ? field('email', 'Email (optional)', 'type="email" autocomplete="email"') : ''}
-          ${field('password', joining ? 'Password (at least 8 characters)' : 'Password', `required type="password" ${joining ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'}`)}
-          ${problem}
-          <button class="btn btn-primary" type="submit">${joining ? 'Create account' : 'Sign in'}</button>
-          ${joining ? '' : '<p class="account-help">Forgot your password? <a href="/contact">Contact us</a> and we will set a new one for you.</p>'}
-        </form>
-      </section>
-      ${trackPanel()}
-    </div>`;
+    const checkout = params.get('next') === 'checkout';
+    page.dataset.state = 'guest';
+    title.textContent = pageTitle;
+    root.innerHTML = `<div class="account-gate">
+      <div class="account-switch"><button type="button" data-mode="login" aria-pressed="${!joining}">Sign in</button><button type="button" data-mode="register" aria-pressed="${joining}">Create account</button></div>
+      <h2>${joining ? 'Create your account' : 'Welcome back'}</h2>
+      <p class="account-help">${checkout ? 'You will go straight back to checkout. Your cart is kept.' : joining ? 'Keep your orders and delivery details in one place.' : 'Sign in with your mobile number.'}</p>
+      <form data-form="${mode}">
+        ${joining ? field('name', 'Full name', 'required maxlength="120" autocomplete="name"') : ''}
+        ${field('phone', 'Mobile number', 'required type="tel" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX"')}
+        ${joining ? field('email', 'Email (optional)', 'type="email" autocomplete="email"') : ''}
+        ${field('password', joining ? 'Password (at least 8 characters)' : 'Password', `required type="password" ${joining ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'}`)}
+        ${problem}
+        <button class="btn btn-primary" type="submit">${joining ? 'Create account' : 'Sign in'}</button>
+        ${joining ? '' : '<p class="account-help">Forgot your password? <a href="/contact">Contact us</a> and we will set a new one.</p>'}
+      </form></div>`;
+    if (!track.firstElementChild) {
+      track.innerHTML = `<section class="track-band" id="track"><div class="container"><div><h2>Track an order</h2><p class="account-help">Ordered without an account? Use the number we gave you when you ordered.</p></div><div>${trackForm()}</div></div></section>`;
+    }
   }
 
-  async function showUser(user) {
-    root.innerHTML = `<div class="account">
-      <div class="account-bar"><p>Hello, <strong>${esc(user.name)}</strong></p><div>
-        ${user.role === 'admin' ? '<a class="btn btn-primary" href="/admin">Open admin panel</a>' : ''}
-        <button type="button" class="btn btn-secondary" data-signout>Sign out</button></div></div>
-      <section><h2>Your orders</h2><div class="order-list" data-orders><p class="account-help">Loading your orders…</p></div></section>
-      <div class="account account--guest">
-        <section class="account-panel"><h2>Your details</h2><form data-form="profile">
-          ${field('name', 'Full name', 'required maxlength="120" autocomplete="name"', user.name)}
-          ${field('email', 'Email', 'type="email" autocomplete="email"', user.email)}
-          ${field('address', 'Delivery address', 'maxlength="500" autocomplete="street-address"', user.address)}
-          <div class="form-field"><label for="ac-zone">Delivery area</label><select class="select-field" id="ac-zone" name="zone">
-            <option value="dhaka">Inside Dhaka</option><option value="outside" ${user.zone === 'outside' ? 'selected' : ''}>Outside Dhaka</option></select></div>
-          <p class="account-help">Sign in with: <span class="num">${esc(user.phone || user.email)}</span></p>
-          ${problem}<button class="btn btn-primary" type="submit">Save details</button></form></section>
-        <section class="account-panel"><h2>Change password</h2><form data-form="password">
-          ${field('current', 'Current password', 'required type="password" autocomplete="current-password"')}
-          ${field('next', 'New password (at least 8 characters)', 'required type="password" minlength="8" autocomplete="new-password"')}
-          ${problem}<button class="btn btn-primary" type="submit">Change password</button></form></section>
-        ${trackPanel()}
-      </div></div>`;
-    const list = root.querySelector('[data-orders]');
+  /* ---------- Signed in ---------- */
+  const TABS = [['orders', 'Orders'], ['details', 'Your details'], ['password', 'Password'], ['track', 'Track an order']];
+  const PANELS = {
+    orders: () => '<h2>Your orders</h2><div class="order-list" data-orders><p class="account-help">Loading your orders…</p></div>',
+    details: () => `<h2>Your details</h2><p class="account-help">We fill these in for you at checkout.</p><form data-form="profile">
+      <div class="form-grid">
+        <div class="form-field--full">${field('name', 'Full name', 'required maxlength="120" autocomplete="name"', user.name)}</div>
+        ${field('email', 'Email', 'type="email" autocomplete="email"', user.email)}
+        <div class="form-field"><label for="ac-zone">Delivery area</label><select class="select-field" id="ac-zone" name="zone"><option value="dhaka">Inside Dhaka</option><option value="outside" ${user.zone === 'outside' ? 'selected' : ''}>Outside Dhaka</option></select></div>
+        <div class="form-field form-field--full"><label for="ac-address">Delivery address</label><textarea class="input-field" id="ac-address" name="address" rows="3" maxlength="500" autocomplete="street-address" placeholder="House, road, area, district">${esc(user.address)}</textarea></div>
+      </div>
+      <p class="account-help">You sign in with <strong class="num">${esc(user.phone || user.email)}</strong></p>
+      ${problem}<button class="btn btn-primary" type="submit">Save details</button></form>`,
+    password: () => `<h2>Password</h2><p class="account-help">Changing it signs you out on your other devices.</p><form data-form="password">
+      ${field('current', 'Current password', 'required type="password" autocomplete="current-password"')}
+      ${field('next', 'New password (at least 8 characters)', 'required type="password" minlength="8" autocomplete="new-password"')}
+      ${problem}<button class="btn btn-primary" type="submit">Change password</button></form>`,
+    track: () => `<h2>Track an order</h2><p class="account-help">For an order made without signing in.</p>${trackForm()}`
+  };
+
+  function showUser() {
+    page.dataset.state = 'user';
+    title.textContent = `Hello, ${user.name}`;
+    track.innerHTML = '';
+    root.innerHTML = `<div class="account-layout">
+      <nav class="account-menu" aria-label="Your account">
+        ${TABS.map(([key, label]) => `<button type="button" data-tab="${key}">${ICONS[key]}${label}</button>`).join('')}
+        ${user.role === 'admin' ? `<a class="btn-menu" href="/admin">${ICONS.admin}Admin panel</a>` : ''}
+        <button type="button" data-signout>${ICONS.signout}Sign out</button>
+      </nav><section class="account-panel"></section></div>`;
+    showTab();
+  }
+
+  function showTab() {
+    const wanted = window.location.hash.slice(1);
+    const tab = PANELS[wanted] ? wanted : 'orders';
+    for (const button of root.querySelectorAll('[data-tab]')) {
+      if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    const panel = document.createElement('section');
+    panel.className = 'account-panel';
+    panel.innerHTML = PANELS[tab]();
+    root.querySelector('.account-panel').replaceWith(panel);
+    if (tab === 'orders') loadOrders(panel.querySelector('[data-orders]'));
+  }
+
+  async function loadOrders(list) {
     try {
       const { orders } = await api('GET', '/my/orders');
-      list.innerHTML = orders.map(orderCard).join('') || '<p class="account-help">No orders yet. <a href="/collection">Browse the collection</a>.</p>';
+      list.innerHTML = orders.map((order, i) => orderCard(order, i === 0)).join('')
+        || '<div class="orders-empty"><strong>No orders yet</strong><p>When you order a piece, you can follow it here from our workshop to your door.</p><a class="btn btn-primary" href="/collection">Browse the collection</a></div>';
     } catch (error) {
       list.innerHTML = `<p class="form-error">${esc(error.message)}</p>`;
     }
   }
 
-  function enter(user) {
+  function enter(next) {
+    user = next;
     setUser(user);
-    showUser(user);
+    showUser();
+    window.scrollTo(0, 0);
     if (params.get('next') === 'checkout' && cartSize()) openCheckout();
   }
 
@@ -103,9 +163,9 @@
     login: async (fields) => enter((await api('POST', '/login', fields)).user),
     register: async (fields) => enter((await api('POST', '/register', fields)).user),
     profile: async (fields) => {
-      const { user } = await api('PUT', '/me', fields);
+      user = (await api('PUT', '/me', fields)).user;
       setUser(user);
-      root.querySelector('.account-bar strong').textContent = user.name;
+      title.textContent = `Hello, ${user.name}`;
       showToast('Your details are saved');
     },
     password: async (fields, form) => {
@@ -114,44 +174,64 @@
       showToast('Your password is changed');
     },
     track: async (fields) => {
-      const result = root.querySelector('[data-track-result]');
+      const result = page.querySelector('[data-track-result]');
       result.innerHTML = '';
       const { order } = await api('POST', '/orders/track', { number: fields.number, phone: fields.trackPhone });
-      result.innerHTML = orderCard(order);
+      result.innerHTML = orderCard(order, true);
     }
   };
 
-  root.addEventListener('submit', (event) => {
+  page.addEventListener('submit', (event) => {
     event.preventDefault();
     const form = event.target;
     submitForm(form, form.querySelector('.form-error'), (fields) => forms[form.dataset.form](fields, form));
   });
-  root.addEventListener('click', async (event) => {
-    const tab = event.target.closest('[data-mode]');
-    if (tab) {
-      mode = tab.dataset.mode;
+  page.addEventListener('click', async (event) => {
+    const reveal = event.target.closest('[data-reveal-password]');
+    if (reveal) {
+      const input = reveal.previousElementSibling;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      reveal.textContent = show ? 'Hide' : 'Show';
+      reveal.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+    const choice = event.target.closest('[data-mode]');
+    if (choice) {
+      mode = choice.dataset.mode;
       showGuest();
       root.querySelector(`[data-mode="${mode}"]`).focus();
+    }
+    const tab = event.target.closest('[data-tab]');
+    if (tab) {
+      window.history.replaceState(null, '', `#${tab.dataset.tab}`);
+      showTab();
+      tab.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
     if (event.target.closest('[data-signout]')) {
       try {
         await api('POST', '/logout', {});
         setUser(null);
         mode = 'login';
+        window.history.replaceState(null, '', window.location.pathname);
         showGuest();
+        window.scrollTo(0, 0);
       } catch (error) {
         showToast(error.message);
       }
     }
   });
+  window.addEventListener('hashchange', () => { if (user) showTab(); });
 
   if (!window.SAKAN_SHOP?.ordering) {
-    root.innerHTML = '<p>Accounts and online ordering open soon.</p>';
+    root.innerHTML = '<div class="account-gate"><h2>Opening soon</h2><p class="account-help">Accounts and online ordering open soon.</p></div>';
     return;
   }
-  signedIn.then((user) => {
-    if (user) showUser(user);
-    else showGuest();
-    if (window.location.hash === '#track') document.getElementById('track')?.scrollIntoView();
+  // Someone who was signed in last time sees that layout while we check.
+  if (localStorage.getItem('sakan_uid')) page.dataset.state = 'user';
+  signedIn.then((found) => {
+    user = found;
+    if (user) return showUser();
+    showGuest();
+    if (window.location.hash === '#track') document.getElementById('track').scrollIntoView();
   });
 })();
