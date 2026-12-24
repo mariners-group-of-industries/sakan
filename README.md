@@ -8,7 +8,7 @@ Digital flagship showroom for **SAKAN Industries Limited** — showcasing 40 han
 - `categories.html` — Six architectural room & product categories
 - `collection.html` — Full interactive 40-model catalog with category tabs, live search, sorting, wishlist, and Mahogany/Segun switcher
 - `room-view.html` — Interactive Shop the Room hotspot explorer and coordinated room suites
-- `timber-guide.html` — Mahogany vs. Segun provenance, four-stage workshop craft, and solid wood care guide
+- `wood-guide.html` — Mahogany vs. Segun provenance, four-stage workshop craft, and solid wood care guide
 - `contact.html` — Showroom consultation and bespoke custom order request
 
 ## Local Preview

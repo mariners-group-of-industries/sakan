@@ -2,7 +2,7 @@
  * SAKAN INDUSTRIES LIMITED — Multi-Page Storefront Application
  * Shared interactive runtime across all 6 dedicated module pages:
  * index.html, categories.html, collection.html, room-view.html,
- * timber-guide.html, and contact.html.
+ * wood-guide.html, and contact.html.
  */
 
 (() => {
@@ -190,7 +190,7 @@
           <a href="categories.html" class="nav-link ${PAGE === 'categories' ? 'is-active' : ''}">Categories</a>
           <a href="collection.html" class="nav-link ${PAGE === 'collection' ? 'is-active' : ''}">Collection (40)</a>
           <a href="room-view.html" class="nav-link ${PAGE === 'room-view' ? 'is-active' : ''}">Shop the Room</a>
-          <a href="timber-guide.html" class="nav-link ${PAGE === 'timber-guide' ? 'is-active' : ''}">Wood Guide</a>
+          <a href="wood-guide.html" class="nav-link ${PAGE === 'wood-guide' ? 'is-active' : ''}">Wood Guide</a>
           <a href="contact.html" class="nav-link ${PAGE === 'contact' ? 'is-active' : ''}">Contact</a>
         </nav>
       </dialog>
@@ -1483,6 +1483,12 @@
     '.contact-form-card',
     '.pdp-craft-pill',
     '.pdp-info-col',
+    '.wg-head',
+    '.wg-pair > article',
+    '.wg-edge-item',
+    '.wg-table tr',
+    '.wg-four > article',
+    '.wg-browse',
     '.footer-top > div'
   ].join(', ');
 
