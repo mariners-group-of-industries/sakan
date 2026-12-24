@@ -496,9 +496,16 @@
       explorer.hidden = true;
       return;
     }
+    const stage = $('.room-3d', explorer);
+    const pins3d = $('.room-3d-pins', explorer);
+    const list = $('.room-list', explorer);
+    const full = $('.room-full', explorer);
+    let room;
     let pieces;
     let position;
     let product;
+    let three;           // the 3D module, its viewer and rooms, once someone has opened it
+    let in3d = false;
 
     // Fade only after the new photograph has loaded, never when changing wood.
     for (const photo of [roomPhoto, productImage]) {
@@ -526,18 +533,23 @@
       for (const input of $$('input', finishes)) input.checked = input.value === wood;
       $('#roomDetails').href = productUrl(product, wood);
       $('#roomAdd').setAttribute('aria-label', `Add to Cart: ${product.name}, ${getWoodLabel(wood)}`);
+      if (in3d) three.viewer.woods(Object.fromEntries(pieces.map((piece) => [piece.id, getCardWood(piece.id)])));
     }
 
     function syncWishlist() {
       save.setAttribute('aria-pressed', String(state.wishlist.includes(product.id)));
     }
 
-    function showPiece(index) {
+    function showPiece(index, look = true) {
       position = (index + pieces.length) % pieces.length;
       product = PRODUCTS.find(item => item.id === pieces[position].id);
-      $$('.hotspot-pin', pins).forEach((pin, i) => {
-        pin.setAttribute('aria-pressed', String(i === position));
-      });
+      for (const pin of $$('[data-piece]', explorer)) pin.setAttribute('aria-pressed', String(Number(pin.dataset.piece) === position));
+      if (in3d) {
+        if (look) stage.classList.add('is-touched');
+        three.viewer.select(pieces[position], look);
+        const chip = list.children[position];
+        list.scrollTo({ left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+      }
       $('#piecePosition').textContent = `${String(position + 1).padStart(2, '0')} / ${String(pieces.length).padStart(2, '0')}`;
       productImage.src = product.image;
       productImage.alt = product.name;
@@ -556,32 +568,124 @@
       syncWishlist();
     }
 
-    function showRoom(button) {
-      const room = rooms[button.dataset.room];
-      pieces = room.pieces;
-      for (const option of roomButtons) option.setAttribute('aria-pressed', String(option === button));
-      roomPhoto.src = $('img', button).src;
-      roomPhoto.alt = room.alt;
-      roomPhoto.parentElement.dataset.scene = button.dataset.room;
-      pins.innerHTML = pieces.map(({ name, x, y }, i) => `
-        <button type="button" class="hotspot-pin" style="left:${x}%;top:${y}%" data-piece="${i}"
+    const pinHtml = (name, i, placement, style = '') => `
+        <button type="button" class="hotspot-pin" ${style} data-piece="${i}"
                 aria-label="${i + 1}. ${name}" aria-controls="hotspotCard">
           <span class="pin-number">${i + 1}</span>
-          <span class="pin-caption" data-placement="${x < 15 ? 'left-edge' : y < 50 ? 'upper' : 'center'}" aria-hidden="true">${name}</span>
+          <span class="pin-caption" data-placement="${placement}" aria-hidden="true">${name}</span>
         </button>
-      `).join('');
-      showPiece(0);
+      `;
+
+    function showRoom(button) {
+      room = button.dataset.room;
+      for (const option of roomButtons) option.setAttribute('aria-pressed', String(option === button));
+      if (in3d && !pieces3d(room).length) return showView(false);
+      if (in3d) {
+        pieces = pieces3d(room);
+        pins3d.innerHTML = pieces.map(({ name }, i) => pinHtml(name, i, 'center')).join('');
+        list.innerHTML = pieces.map(({ name }, i) => `<button type="button" data-piece="${i}"><span class="num">${i + 1}</span>${name}</button>`).join('');
+        pieces = pieces.map((piece, i) => ({ ...piece, element: pins3d.children[i] }));
+        three.viewer.show(room, pieces);
+      } else {
+        pieces = rooms[room].pieces;
+        roomPhoto.src = $('img', button).src;
+        roomPhoto.alt = rooms[room].alt;
+        roomPhoto.parentElement.dataset.scene = room;
+        pins.innerHTML = pieces.map(({ name, x, y }, i) => pinHtml(name, i, x < 15 ? 'left-edge' : y < 50 ? 'upper' : 'center', `style="left:${x}%;top:${y}%"`)).join('');
+      }
+      showPiece(0, false);
     }
+
+    /* ---- Photo or 3D ---- */
+    const viewButtons = $$('[data-view]', explorer);
+    const pieces3d = (id) => (three?.ROOMS[id]?.pieces || []).filter((x) => PRODUCTS.some((p) => p.id === x.id));
+
+    async function open3d() {
+      if (three?.viewer) return;
+      three = { ...(await import('/assets/js/room-3d.js?v=1')) };
+      const touched = () => stage.classList.add('is-touched');
+      three.viewer = three.createViewer($('canvas', stage), {
+        pick(id) {
+          touched();
+          showPiece(pieces.findIndex((piece) => piece.id === id), false);
+        },
+        moved: touched,
+        busy: (busy) => { $('.room-loading', stage).textContent = busy ? 'Loading 3D room…' : ''; },
+        lost: leave3d
+      });
+    }
+
+    // Older phones and lost connections go back to the photo.
+    function leave3d(error) {
+      console.warn(error);
+      three = null;
+      $('.room-mode', explorer).hidden = true;
+      if (in3d) showView(false);
+      showToast('The 3D view is not available right now');
+    }
+
+    function showView(on) {
+      const kept = product?.id;
+      in3d = on;
+      explorer.classList.toggle('is-3d', on);
+      if (!on) fullScreen(false);
+      stage.hidden = !on;
+      roomPhoto.parentElement.hidden = on;
+      $('.room-pieces', explorer).hidden = !on;
+      $('.room-expand', explorer).hidden = on;
+      full.hidden = !on;
+      for (const button of viewButtons) button.setAttribute('aria-pressed', String((button.dataset.view === '3d') === on));
+      showRoom(roomButtons.find((button) => button.dataset.room === room));
+      const same = pieces.findIndex((piece) => piece.id === kept);
+      if (same > 0) showPiece(same);
+    }
+
+    function fullScreen(on) {
+      if (explorer.classList.contains('is-full') === on) return;
+      explorer.classList.toggle('is-full', on);
+      full.setAttribute('aria-pressed', String(on));
+      full.setAttribute('aria-label', on ? 'Close full screen' : 'Full screen');
+      for (let part = explorer; part !== document.body; part = part.parentElement) {
+        for (const other of part.parentElement.children) {
+          if (other !== part && !other.matches('dialog, script, .toast')) other.inert = on;
+        }
+      }
+      document.documentElement.classList.toggle('has-full-room', on);
+    }
+
+    for (const button of viewButtons) {
+      const wants3d = button.dataset.view === '3d';
+      if (wants3d) button.addEventListener('pointerenter', () => import('/assets/js/room-3d.js?v=1').catch(() => {}), { once: true });
+      button.addEventListener('click', async () => {
+        if (wants3d === in3d) return;
+        try {
+          if (wants3d) await open3d();
+          if (wants3d !== in3d) showView(wants3d);
+        } catch (error) {
+          leave3d(error);
+        }
+      });
+    }
+    full.addEventListener('click', () => fullScreen(!explorer.classList.contains('is-full')));
+    explorer.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && explorer.classList.contains('is-full')) {
+        fullScreen(false);
+        full.focus();
+      }
+    });
+    for (const button of $$('[data-zoom]', stage)) button.addEventListener('click', () => three.viewer.zoom(Number(button.dataset.zoom)));
 
     for (const button of roomButtons) {
       button.addEventListener('click', () => {
         if (button.getAttribute('aria-pressed') !== 'true') showRoom(button);
       });
     }
-    pins.addEventListener('click', event => {
-      const pin = event.target.closest('[data-piece]');
-      if (pin) showPiece(Number(pin.dataset.piece));
-    });
+    for (const group of [pins, pins3d, list]) {
+      group.addEventListener('click', event => {
+        const pin = event.target.closest('[data-piece]');
+        if (pin) showPiece(Number(pin.dataset.piece));
+      });
+    }
     for (const button of $$('[data-piece-step]', explorer)) {
       button.addEventListener('click', () => showPiece(position + Number(button.dataset.pieceStep)));
     }
@@ -599,6 +703,7 @@
       });
     }
     showRoom(roomButtons[0]);
+    if (location.hash === '#3d') viewButtons.find((button) => button.dataset.view === '3d').click();
     return { syncWood, syncWishlist };
   }
 

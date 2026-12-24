@@ -53,6 +53,8 @@ The shop also gets an email about each new order, at the address in Settings or 
 | `lib/invoice.mjs` | Draws the PDF invoice. Its fonts and logo are in `lib/invoice/` |
 | `lib/mail.mjs` | Sends the emails |
 | `lib/db.mjs` | Database connection and tables. Add new migrations at the end |
+| `public/assets/js/room-3d.js` | The 3D rooms on Shop the Room: where the pieces are, and the viewer |
+| `tools/rooms-3d/` | The 3D models of those rooms. Not part of the website |
 | `api/index.mjs` | Vercel function that runs `lib/server.mjs` |
 
 - Products, categories, settings and orders live in the database. `lib/seed.json` is only the starting catalogue.
@@ -61,3 +63,19 @@ The shop also gets an email about each new order, at the address in Settings or 
 - The advance is worked out on the server too: the product's own percent, or the shop's. Custom orders are made in the admin panel.
 - The cart stays in the browser, separately for each account and for guests.
 - After changing a CSS or JavaScript file, raise its `?v=` number in the templates.
+
+## Changing a 3D room
+
+The 3D rooms are pictures made from models in Blender. The website only holds the finished pictures, so this is needed only to change a room.
+
+1. Install Blender 4.5 and run `node tools/rooms-3d/assets.mjs` once. It downloads about 300 MB of free (CC0) wood, fabric and plant scans from Poly Haven.
+2. Change `furniture.py` or `rooms.py`, then build the room: `blender -b -P tools/rooms-3d/rooms.py -- living`.
+3. Make the pictures, one for each wood, and the map of products (about 15 minutes for each picture):
+
+   ```
+   blender -b -P tools/rooms-3d/render.py -- living mahogany 5120 48 living-mahogany
+   blender -b -P tools/rooms-3d/render.py -- living teak 5120 48 living-teak
+   blender -b -P tools/rooms-3d/render.py -- living mahogany 4096 1 living-ids ids=1
+   ```
+
+4. Run `npm i --no-save sharp`, then `node tools/rooms-3d/publish.mjs`. Put the directions it prints into `ROOMS` in `public/assets/js/room-3d.js`, and raise `VERSION` there.

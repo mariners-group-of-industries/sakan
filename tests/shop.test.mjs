@@ -1,7 +1,9 @@
 /** Runs the real server against an in-memory Postgres. Run: npm test */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import zlib from 'node:zlib';
 
 process.env.ADMIN_SETUP_KEY = 'test-setup-key';
 delete process.env.DATABASE_URL;
@@ -475,4 +477,24 @@ test('the owner can pause, reset and remove people, but not lock out the shop', 
   assert.equal((await admin('DELETE', `/api/admin/team/${owner.id}`, {})).status, 400);
   assert.equal((await admin('PUT', `/api/admin/team/${owner.id}`, { name: 'Owner', phone: owner.phone, permissions: { orders: ['view'] } })).status, 200);
   assert.equal((await admin('GET', '/api/admin/team')).data.team.find((p) => p.id === owner.id).role, 'admin', 'the owner keeps full access');
+});
+
+test('every 3D room has its pictures, and a product under every number', async () => {
+  const { ROOMS } = await import('../public/assets/js/room-3d.js');
+  const folder = new URL('../public/assets/images/rooms-3d/', import.meta.url);
+  const { rows } = await db.query('select id from products');
+  const sold = new Set(rows.map((row) => row.id));
+  for (const [room, { pieces }] of Object.entries(ROOMS)) {
+    for (const wood of ['mahogany', 'teak']) for (const size of ['sm', 'md', 'lg']) assert.ok(fs.existsSync(new URL(`${room}-${wood}-${size}.webp`, folder)), `${room} ${wood} ${size}`);
+    const ids = zlib.gunzipSync(fs.readFileSync(new URL(`${room}.ids`, folder)));
+    assert.equal(ids.length, 4096 * 2048);
+    for (const piece of pieces) {
+      assert.ok(sold.has(piece.id), `${room}: product ${piece.id}`);
+      // The number stands on, or right beside, the piece it names.
+      const [x, y] = [Math.round((piece.yaw / 360 + 0.5) * 4096), Math.round((0.5 - piece.pitch / 180) * 2048)];
+      let near = false;
+      for (let dy = -45; dy <= 45 && !near; dy += 3) for (let dx = -45; dx <= 45; dx += 3) near ||= ids[(y + dy) * 4096 + ((x + dx + 4096) % 4096)] === piece.id;
+      assert.ok(near, `${room}: number of ${piece.name} is off`);
+    }
+  }
 });

@@ -52,6 +52,7 @@
 }
 
 .room-gallery {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -193,6 +194,134 @@
   .hotspot-pin:hover .pin-caption { opacity: 1; translate: none; }
   #roomPins:has(.hotspot-pin:hover) .hotspot-pin:not(:hover) .pin-caption { opacity: 0; }
 }
+
+/* Photo or 3D */
+.room-mode {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgba(255, 253, 249, .94);
+  box-shadow: 0 2px 14px #24180c2e;
+  translate: -50% 0;
+}
+
+.room-mode button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 220ms, color 220ms;
+}
+
+.room-mode button:hover { color: var(--accent); }
+.room-mode button[aria-pressed="true"] { background: var(--accent); color: white; }
+.room-mode svg { width: 17px; height: 17px; }
+
+.room-3d, .room-3d canvas, .room-3d-pins { position: absolute; inset: 0; }
+.room-3d canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.room-3d canvas.is-piece { cursor: pointer; }
+.room-3d canvas.is-turning { cursor: grabbing; }
+.room-3d canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.room-3d-pins { overflow: hidden; pointer-events: none; }
+.room-3d-pins .hotspot-pin { top: 0; left: 0; visibility: hidden; pointer-events: auto; }
+.hotspot-pin.is-pointed .pin-caption { opacity: 1; translate: none; }
+.hotspot-pin.is-pointed .pin-number { transform: scale(1.12); }
+
+.room-hint, .room-loading {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  padding: 8px 15px;
+  border-radius: 99px;
+  background: #1d1510d1;
+  color: white;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.room-hint { bottom: 22px; }
+.is-touched .room-hint, .room-loading:empty { opacity: 0; }
+.room-loading { top: 72px; }
+
+.room-zoom {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  border-radius: 99px;
+  background: rgba(255, 253, 249, .94);
+  box-shadow: 0 2px 10px #24180c14;
+}
+
+.room-zoom button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-primary); }
+.room-zoom button:hover { color: var(--accent); background: white; }
+.room-zoom svg { width: 17px; height: 17px; }
+.room-full .is-close, .room-full[aria-pressed="true"] .is-open { display: none; }
+.room-full[aria-pressed="true"] .is-close { display: inline; }
+
+.room-pieces p { margin: 8px 0 0; color: var(--ink-secondary); font-size: 12.5px; line-height: 1.45; }
+.room-list {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.room-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 15px 0 7px;
+  border: 1px solid var(--border-medium);
+  border-radius: 99px;
+  background: white;
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.room-list span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-subtle); font-size: 12px; font-weight: 600; }
+.room-list button:hover { border-color: var(--accent); }
+.room-list button:focus-visible { outline-offset: -2px; }
+.room-list button[aria-pressed="true"] { border-color: var(--accent); background: #f4ece2; color: var(--accent-hover); }
+.room-list button[aria-pressed="true"] span { background: var(--accent); color: white; }
+
+/* The 3D room over the whole window, with the product beside it. */
+html.has-full-room { overflow: hidden; }
+.room-explorer.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 14px;
+  padding: 14px;
+  background: var(--bg-canvas);
+}
+
+.is-full .hotspot-canvas { flex: 1 1 0; aspect-ratio: auto; }
+.is-full .room-3d canvas { touch-action: none; }
+.is-full .room-pieces p { display: none; }
 
 .room-picker {
   display: grid;
@@ -421,12 +550,20 @@ html:has(.room-lightbox[open]) { overflow: hidden; }
   color: var(--ink-secondary);
 }
 
+@media (min-width: 981px) {
+  .room-explorer.is-3d:not(.is-full) .hotspot-detail-card { align-self: start; grid-template-rows: clamp(200px, 22vw, 312px) auto auto auto; }
+}
+
 @media (min-width: 981px) and (max-width: 1100px) {
   .room-picker button { flex-direction: column; gap: 8px; padding-bottom: 9px; }
   .room-picker img { width: 100%; height: 60px; }
 }
 
 @media (max-width: 980px) {
+  .room-explorer.is-full { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .is-full .hotspot-detail-card { max-height: 44svh; overflow-y: auto; }
+  .is-full .room-picker img { display: none; }
+  .is-full .room-picker button { padding: 9px 6px; justify-content: center; text-align: center; }
   .room-explorer,
   .room-suites-grid {
     grid-template-columns: 1fr;
@@ -450,6 +587,15 @@ html:has(.room-lightbox[open]) { overflow: hidden; }
   .room-gallery { gap: 10px; }
   .room-explorer { gap: 16px; }
   .piece-nav { top: 10px; left: 10px; font-size: 11px; }
+  .is-3d .hotspot-canvas { aspect-ratio: 1; }
+  .room-explorer.is-full { padding: 8px; gap: 10px; }
+  .is-full .hotspot-canvas { aspect-ratio: auto; }
+  .room-mode { position: static; translate: none; padding: 3px; background: var(--bg-elevated); box-shadow: none; }
+  .room-mode button { flex: 1; justify-content: center; }
+  .room-zoom { right: 10px; bottom: 9px; }
+  .room-zoom button { width: 36px; height: 36px; }
+  .room-hint { bottom: 16px; left: calc(50% - 22px); padding-inline: 12px; font-size: 12px; }
+  .room-loading { top: 56px; font-size: 12px; }
   .room-icon { top: 10px; right: 10px; }
   .piece-nav button, .room-icon { width: 36px; height: 36px; }
   .pin-number { width: 25px; height: 25px; font-size: 11px; box-shadow: 0 0 0 4px #ffffff56, 0 2px 8px #24180c40; }
