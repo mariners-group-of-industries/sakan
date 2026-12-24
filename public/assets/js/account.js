@@ -90,7 +90,7 @@
         ${joining ? '' : '<p class="account-help">Forgot your password? <a href="/contact">Contact us</a> and we will set a new one.</p>'}
       </form></div>`;
     if (!track.firstElementChild) {
-      track.innerHTML = `<section class="track-band" id="track"><div class="container"><div><h2>Track an order</h2><p class="account-help">Ordered without an account? Use the number we gave you when you ordered.</p></div><div>${trackForm()}</div></div></section>`;
+      track.innerHTML = `<section class="track-band" id="track"><div class="container"><div><h2>${ICONS.orders}Track an order</h2><p class="account-help">Ordered without an account? Use the number we gave you when you ordered.</p></div><div>${trackForm()}</div></div></section>`;
     }
   }
 
@@ -219,6 +219,13 @@
         showToast(error.message);
       }
     }
+  });
+  document.getElementById('trackLink').addEventListener('click', (event) => {
+    const section = document.getElementById('track');
+    if (!section) return;
+    event.preventDefault();
+    section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    section.querySelector('input').focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', () => { if (user) showTab(); });
 

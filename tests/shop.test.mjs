@@ -238,3 +238,15 @@ test('old addresses move to the new ones', async () => {
   assert.match((await guest('GET', '/.//evil.example/x.html')).headers.get('location'), /^\/[^/]/, 'never to another site');
   assert.equal((await guest('GET', '/%E0%A4%A')).status < 500, true);
 });
+
+test('the dashboard adds up days and statuses, and leaves cancelled orders out of sales', async () => {
+  const { data } = await admin('GET', '/api/admin/summary');
+  const add = (list) => list.reduce((a, b) => a + b, 0);
+  const { rows: [real] } = await db.query("select count(*)::int as n, count(*) filter (where status <> 'cancelled')::int as sold, coalesce(sum(total) filter (where status <> 'cancelled'), 0)::float8 as total from orders");
+  assert.ok(real.n > 0);
+  assert.equal(data.days.length, 30);
+  assert.equal(add(data.days.map((d) => d.orders)), real.sold);
+  assert.equal(add(data.days.map((d) => d.total)), real.total);
+  assert.equal(add(Object.values(data.statuses)), real.n);
+  assert.ok(data.recent.every((o) => o.photos.length));
+});

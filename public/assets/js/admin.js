@@ -13,6 +13,24 @@
   const wood = (key) => (key === 'teak' ? 'Segun' : 'Mahogany');
   const STATUS = { new: 'New', confirmed: 'Confirmed', making: 'Being made', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
   const PAYMENT = { cod: 'Cash on delivery', bkash: 'bKash', nagad: 'Nagad' };
+  const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const ICON = {
+    dashboard: svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+    orders: svg('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
+    messages: svg('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>'),
+    customers: svg('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>'),
+    products: svg('<path d="M4 11V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2v-5ZM5 18v2M19 18v2"/>'),
+    categories: svg('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
+    pages: svg('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+    rooms: svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    google: svg('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+    settings: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+    site: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'),
+    signout: svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
+    money: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+    check: svg('<path d="m5 12 5 5 9-10"/>')
+  };
+  const thumbs = (urls) => `<span class="thumbs">${urls.slice(0, 3).map((url) => `<img src="${esc(small(url))}" alt="" loading="lazy">`).join('')}${urls.length > 3 ? `<b>+${urls.length - 3}</b>` : ''}</span>`;
   const status = (key) => `<span class="status ${esc(key)}">${esc(STATUS[key] || key)}</span>`;
 
   async function api(method, path, body) {
@@ -142,7 +160,7 @@
   }
 
   /* ---------- Sign in and first setup ---------- */
-  const gate = (html) => { app.innerHTML = `<div class="gate">${html}</div>`; };
+  const gate = (html) => { app.innerHTML = `<div class="gate-page"><div class="gate-photo"><img src="/assets/images/scenes/craft-atelier.webp" alt=""><img class="logo" src="/assets/images/sakan-logo-light.webp" alt="SAKAN" width="150" height="119"></div><div class="gate">${html}</div></div>`; };
   function gateForm(path, after) {
     $('form', app).addEventListener('submit', (event) => {
       event.preventDefault();
@@ -172,20 +190,24 @@
         ${field('password', 'Password (at least 8 characters)', '', { type: 'password', attrs: 'required minlength="8" autocomplete="new-password"' })}<button class="btn main">Create admin</button></form>`);
       gateForm('/admin/setup', enter);
     } else if (!state.user) {
-      gate(`<h1>SAKAN Admin</h1><p class="soft">Sign in with your admin account.</p>
+      gate(`<h1>Shop admin</h1><p class="soft">Sign in to see orders and edit the site.</p>
         <form>${field('login', 'Email or mobile number', '', { attrs: 'required autocomplete="username"' })}${field('password', 'Password', '', { type: 'password', attrs: 'required autocomplete="current-password"' })}<button class="btn main">Sign in</button></form>`);
       gateForm('/admin/login', enter);
     } else enter(state.user);
   }
 
   /* ---------- Frame and routing ---------- */
-  const NAV = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['pages', 'Pages: text and photos'], ['rooms', 'Shop the Room'], ['google', 'Google titles'], ['messages', 'Messages'], ['customers', 'Customers'], ['settings', 'Settings']];
+  const NAV = [
+    ['Shop', [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['messages', 'Messages'], ['customers', 'Customers']]],
+    ['Catalogue', [['products', 'Products'], ['categories', 'Categories']]],
+    ['Website', [['pages', 'Text and photos'], ['rooms', 'Shop the Room'], ['google', 'Google titles'], ['settings', 'Settings']]]
+  ];
   let polling;
   function enter(user) {
     me = user;
-    app.innerHTML = `<div class="shell"><aside class="side"><div class="bar"><strong>SAKAN Admin</strong><button type="button" class="menu-btn" aria-expanded="false">Menu <span class="count" data-count="all" hidden></span></button></div>
-      <nav aria-label="Admin">${NAV.map(([key, label]) => `<a href="#/${key}" data-nav="${key}">${label}${key === 'orders' || key === 'messages' ? `<span class="count" data-count="${key}" hidden></span>` : ''}</a>`).join('')}</nav>
-      <div class="foot"><a href="/" target="_blank" rel="noopener">View the site ↗</a><button type="button" data-signout>Sign out</button></div></aside><main id="main"></main></div>`;
+    app.innerHTML = `<div class="shell"><aside class="side"><div class="bar"><a class="brand" href="#/dashboard"><img src="/assets/images/sakan-logo-light.webp" alt="SAKAN" width="150" height="119"><span>Shop admin</span></a><button type="button" class="menu-btn" aria-expanded="false">Menu <span class="count" data-count="all" hidden></span></button></div>
+      <nav aria-label="Admin">${NAV.map(([group, links]) => `<h2>${group}</h2>${links.map(([key, label]) => `<a href="#/${key}" data-nav="${key}">${ICON[key]}<span>${label}</span>${key === 'orders' || key === 'messages' ? `<span class="count" data-count="${key}" hidden></span>` : ''}</a>`).join('')}`).join('')}</nav>
+      <div class="foot"><a href="/" target="_blank" rel="noopener">${ICON.site}<span>View the site</span></a><button type="button" data-signout>${ICON.signout}<span>Sign out</span></button></div></aside><main id="main"></main></div>`;
     $('.menu-btn').onclick = (event) => event.currentTarget.setAttribute('aria-expanded', String($('.side').classList.toggle('open')));
     $('[data-signout]').onclick = (event) => run(event.currentTarget, async () => { await api('POST', '/logout', {}); dirty = false; start(); });
     route();
@@ -243,7 +265,7 @@
   window.addEventListener('hashchange', route);
   const go = (hash) => { dirty = false; if (location.hash === hash) route(); else location.hash = hash; };
 
-  const head = (title, actions = '', back = '') => `<div class="head"><div>${back}<h1>${title}</h1></div><div class="actions">${actions}</div></div>`;
+  const head = (title, actions = '', back = '', note = '') => `<div class="head"><div>${back}<h1>${title}</h1>${note ? `<p class="soft">${note}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
   const back = (href, label) => `<a class="back" href="${href}">← ${label}</a>`;
   /** Wires a form that saves in place. */
   function saves(main, work) {
@@ -261,41 +283,86 @@
   });
 
   /* ---------- Dashboard ---------- */
+  /** Sales per day as thin columns, with a tooltip on hover and the same numbers as a table. */
+  function salesChart(days) {
+    const top = Math.max(...days.map((d) => d.total));
+    if (!top) return '<div class="chart-empty"><p>Your daily sales will be drawn here once orders arrive.</p></div>';
+    const unit = 10 ** Math.floor(Math.log10(top));
+    const max = [1, 2, 2.5, 5, 10].map((n) => n * unit).find((n) => n >= top);
+    const short = (n) => (n >= 100000 ? `${+(n / 100000).toFixed(2)} lakh` : n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : String(n));
+    const date = (day, options) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', options);
+    return `<div class="chart" role="img" aria-label="Sales per day over the last 30 days. Best day ${taka(top)}.">
+      <div class="chart-grid" aria-hidden="true">${[1, 0.5, 0].map((f) => `<span style="bottom:${f * 100}%"><i>${short(max * f)}</i></span>`).join('')}</div>
+      <div class="chart-bars">${days.map((d) => `<div data-tip="${esc(taka(d.total))}|${esc(`${date(d.day, { day: 'numeric', month: 'short' })}, ${d.orders} ${d.orders === 1 ? 'order' : 'orders'}`)}"><i style="height:${(d.total / max) * 100}%"></i></div>`).join('')}</div>
+      <div class="chart-days" aria-hidden="true">${days.map((d, i) => `<span>${(days.length - 1 - i) % 7 === 0 ? date(d.day, { day: 'numeric', month: 'short' }) : ''}</span>`).join('')}</div>
+      <div class="chart-tip" hidden></div></div>
+      <details class="chart-table"><summary>Show as a table</summary><div><table><thead><tr><th>Day</th><th class="right">Orders</th><th class="right">Sales</th></tr></thead><tbody>${days.filter((d) => d.orders).reverse().map((d) => `<tr><td>${date(d.day, { day: 'numeric', month: 'long' })}</td><td class="right num">${d.orders}</td><td class="right num">${taka(d.total)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  }
+  document.addEventListener('pointerover', (event) => {
+    const tip = $('.chart-tip');
+    if (!tip) return;
+    const bar = event.target.closest?.('[data-tip]');
+    tip.hidden = !bar;
+    if (!bar) return;
+    const [value, label] = bar.dataset.tip.split('|');
+    tip.innerHTML = `<b class="num">${esc(value)}</b>${esc(label)}`;
+    const chart = tip.parentElement.getBoundingClientRect();
+    const box = bar.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    tip.style.left = `${Math.min(chart.width - half, Math.max(half, box.left + box.width / 2 - chart.left))}px`;
+  });
+
   VIEWS.dashboard = async (main) => {
     const s = await api('GET', '/admin/summary');
-    main.innerHTML = `${head('Dashboard')}
+    const hour = new Date().getHours();
+    const stat = (href, icon, value, label, hot) => `<a href="${href}" class="${hot ? 'hot' : ''}">${ICON[icon]}<strong class="num">${value}</strong><span>${label}</span></a>`;
+    const most = Math.max(1, ...s.best.map((b) => b.qty));
+    main.innerHTML = `${head(`Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}`, '<a class="btn main" href="#/products/new">Add product</a>', `<p class="date">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`)}
       ${s.todo.phone ? '<div class="notice"><span>Your phone number is not on the site yet, so customers can’t call you.</span><a href="#/settings">Add it</a></div>' : ''}
       ${s.todo.delivery ? '<div class="notice"><span>Delivery charges are not set. Customers see “We confirm by phone”.</span><a href="#/settings">Set charges</a></div>' : ''}
       <div class="stats">
-        <a href="#/orders"><strong class="num">${s.newOrders}</strong>New orders</a><a href="#/orders"><strong class="num">${s.open}</strong>Orders in progress</a>
-        <a href="#/orders"><strong class="num">${taka(s.monthTotal)}</strong>${s.monthOrders} orders in 30 days</a><a href="#/messages"><strong class="num">${s.messages}</strong>Open messages</a>
+        ${stat('#/orders/status/new', 'orders', s.newOrders, s.newOrders === 1 ? 'New order to open' : 'New orders to open', s.newOrders > 0)}
+        ${stat('#/orders', 'check', s.open, 'Orders in progress')}
+        ${stat('#/messages', 'messages', s.messages, 'Open messages')}
+        ${stat('#/customers', 'customers', s.customers, 'Customer accounts')}
       </div>
-      <div class="two"><section><h2>Latest orders</h2>${orderTable(s.recent)}</section>
-        <section class="panel"><h2>Most ordered</h2>${s.best.length ? `<ul class="plain">${s.best.map((b) => `<li><span>${esc(b.name)}</span><b class="num">${b.qty}</b></li>`).join('')}</ul>` : '<p class="soft">This fills in once orders arrive.</p>'}
-        <p class="soft" style="margin:16px 0 0">${s.products} products on the site, ${s.customers} customer accounts</p></section></div>`;
+      <div class="two"><section class="panel"><div class="chart-head"><h2>Sales, last 30 days</h2><p><strong class="num">${taka(Math.round(s.monthTotal))}</strong> from ${s.monthOrders} ${s.monthOrders === 1 ? 'order' : 'orders'}</p></div>${salesChart(s.days)}</section>
+        <section class="panel"><h2>Where orders are</h2><ul class="pipeline">${Object.entries(STATUS).map(([key, label]) => `<li><a href="#/orders/status/${key}"><i class="dot ${key}"></i>${label}<b class="num">${s.statuses[key] || 0}</b></a></li>`).join('')}</ul></section></div>
+      <div class="two"><section class="panel flush"><div class="panel-head"><h2>Latest orders</h2><a href="#/orders">All orders</a></div>${orderTable(s.recent)}</section>
+        <section class="panel"><h2>Most ordered</h2>${s.best.length ? `<ul class="best">${s.best.map((b) => `<li><img src="${esc(small(b.image))}" alt=""><span>${esc(b.name)}<i style="width:${(b.qty / most) * 100}%"></i></span><b class="num">${b.qty}</b></li>`).join('')}</ul>` : '<p class="soft">This fills in once orders arrive.</p>'}</section></div>`;
     linkRows(main);
   };
 
   /* ---------- Orders ---------- */
-  const orderTable = (orders) => (orders.length ? `<div class="table-wrap"><table class="cards"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>${orders.map((o) => `
-    <tr data-href="#/orders/${o.id}" class="${o.seen ? '' : 'unread'}"><td><a href="#/orders/${o.id}" class="num">${esc(o.number)}</a><br><small>${when(o.createdAt)}</small></td>
+  const orderTable = (orders) => (orders.length ? `<div class="table-wrap"><table class="cards orders"><thead><tr><th>Order</th><th></th><th>Customer</th><th>Status</th><th class="right">Total</th></tr></thead><tbody>${orders.map((o) => `
+    <tr data-href="#/orders/${o.id}" class="${o.seen ? '' : 'unread'}"><td class="media">${thumbs(o.photos)}</td><td><a href="#/orders/${o.id}" class="num">${esc(o.number)}</a><br><small>${when(o.createdAt)}</small></td>
     <td>${esc(o.name)}<br><small class="num">${esc(o.phone)}</small></td><td>${status(o.status)}</td><td class="right num"><b>${taka(o.total)}</b><br><small>${esc(PAYMENT[o.payment] || o.payment)}${o.paid ? ', paid' : ''}</small></td></tr>`).join('')}</tbody></table></div>`
-    : '<div class="table-wrap empty">No orders here yet.</div>');
+    : `<div class="empty">${ICON.orders}<p>No orders here yet.</p></div>`);
 
-  VIEWS.orders = async (main, id) => {
-    if (id) return orderPage(main, id);
+  VIEWS.orders = async (main, id, only = '') => {
+    if (id && id !== 'status') return orderPage(main, id);
     let page = 1;
-    main.innerHTML = `${head('Orders')}<div class="filters"><input class="input" type="search" placeholder="Order number, name or mobile" aria-label="Search orders">${choices('status', [['', 'All statuses'], ...Object.entries(STATUS)], '', 'aria-label="Status"')}</div><div data-list></div>`;
+    let shown = STATUS[only] ? only : '';
+    main.innerHTML = `${head('Orders')}<div class="filters"><input class="input" type="search" placeholder="Order number, name or mobile" aria-label="Search orders"></div><div class="tabs" role="group" aria-label="Status" data-statuses></div><div data-list></div>`;
     const load = async () => {
-      const query = new URLSearchParams({ q: $('[type="search"]', main).value, status: $('select', main).value, page });
-      const { orders, total, pages } = await api('GET', `/admin/orders?${query}`);
-      $('[data-list]', main).innerHTML = `${orderTable(orders)}<div class="actions" style="margin-top:14px"><small>${total} ${total === 1 ? 'order' : 'orders'}</small>${pages > 1 ? `<button class="btn small" data-page="-1" ${page <= 1 ? 'disabled' : ''}>Newer</button><small>Page ${page} of ${pages}</small><button class="btn small" data-page="1" ${page >= pages ? 'disabled' : ''}>Older</button>` : ''}</div>`;
+      const query = new URLSearchParams({ q: $('[type="search"]', main).value, status: shown, page });
+      const { orders, total, pages, statuses } = await api('GET', `/admin/orders?${query}`);
+      const all = Object.values(statuses).reduce((a, b) => a + b, 0);
+      $('[data-statuses]', main).innerHTML = [['', 'All'], ...Object.entries(STATUS)].map(([key, label]) => `<button type="button" data-status="${key}" aria-pressed="${key === shown}">${label}<b class="num">${key ? statuses[key] || 0 : all}</b></button>`).join('');
+      $('[data-list]', main).innerHTML = `<div class="panel flush">${orderTable(orders)}</div><div class="actions" style="margin-top:14px"><small>${total} ${total === 1 ? 'order' : 'orders'}</small>${pages > 1 ? `<button class="btn small" data-page="-1" ${page <= 1 ? 'disabled' : ''}>Newer</button><small>Page ${page} of ${pages}</small><button class="btn small" data-page="1" ${page >= pages ? 'disabled' : ''}>Older</button>` : ''}</div>`;
     };
     let wait;
     const reload = () => { page = 1; load().catch((e) => toast(e.message)); };
     $('[type="search"]', main).addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(reload, 300); });
-    $('select', main).addEventListener('change', reload);
     main.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-status]');
+      if (tab) {
+        shown = tab.dataset.status;
+        history.replaceState(null, '', shown ? `#/orders/status/${shown}` : '#/orders');
+        current = location.hash;
+        page = 1;
+        run(tab, load);
+      }
       const step = event.target.closest('[data-page]');
       if (step) { page += Number(step.dataset.page); run(step, load); }
     });
@@ -306,8 +373,9 @@
   async function orderPage(main, id) {
     const { order: o } = await api('GET', `/admin/orders/${id}`);
     if (!o.seen) setTimeout(refreshCounts);
-    main.innerHTML = `${head(`Order <span class="num">${esc(o.number)}</span>`, '<button type="button" class="btn" data-print>Print invoice</button><button type="button" class="btn danger" data-delete>Delete</button>', back('#/orders', 'Orders'))}
-      <form><div class="two"><div>
+    main.innerHTML = `${head(`Order <span class="num">${esc(o.number)}</span>`, '<button type="button" class="btn" data-print>Print invoice</button><button type="button" class="btn danger" data-delete>Delete</button>', back('#/orders', 'Orders'), `Ordered ${when(o.createdAt)}`)}
+      <form><fieldset class="steps"><legend>Status</legend>${Object.entries(STATUS).map(([key, label]) => `<label class="${key}"><input type="radio" name="status" value="${key}" ${key === o.status ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset>
+      <div class="two"><div>
         <section class="panel"><h2>Items</h2><div style="overflow-x:auto"><table class="line-items"><thead><tr><th></th><th>Product</th><th class="right">Price</th><th class="right">Qty</th><th class="right">Total</th></tr></thead><tbody>${o.items.map((i) => `
           <tr data-item="${i.id}"><td><img src="${esc(small(i.image))}" alt=""></td><td>${esc(i.name)}<br><small>${wood(i.wood)} · ${esc(i.sku)}</small></td>
           <td class="right"><input class="input price num" data-price type="number" min="0" step="any" value="${i.price}" aria-label="Price"></td><td class="right"><input class="input num" data-qty type="number" min="0" max="999" value="${i.qty}" aria-label="Quantity"></td><td class="right num" data-line></td></tr>`).join('')}</tbody></table></div><small>Set a quantity to 0 to take an item out.</small></section>
@@ -315,8 +383,7 @@
           ${pick('zone', 'Area', [['dhaka', 'Inside Dhaka'], ['outside', 'Outside Dhaka']], o.zone)}${field('address', 'Delivery address', o.address, { area: true, cls: 'wide', attrs: 'required' })}</div>
           <p style="margin:12px 0 0"><a class="btn small" href="tel:${esc(o.phone)}">Call</a> <a class="btn small" href="https://wa.me/88${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a> <small>${o.userId ? 'Has an account' : 'Ordered without an account'}</small></p>
           ${o.note ? `<h3 style="margin-top:18px">Note from customer</h3><p style="white-space:pre-wrap;margin:0">${esc(o.note)}</p>` : ''}</section></div>
-      <div><section class="panel"><h2>Status</h2>${choices('status', Object.entries(STATUS), o.status, 'aria-label="Status"')}<small>Ordered ${when(o.createdAt)}</small></section>
-        <section class="panel"><h2>Payment</h2><dl class="sums"><div><dt>Items</dt><dd class="num" data-subtotal></dd></div>
+      <div><section class="panel"><h2>Payment</h2><dl class="sums"><div><dt>Items</dt><dd class="num" data-subtotal></dd></div>
           <div><dt><label for="o-del">Delivery</label></dt><dd><input class="input num" id="o-del" name="delivery" type="number" min="0" step="any" value="${o.delivery ?? ''}" placeholder="Not set"></dd></div>
           <div><dt><label for="o-dis">Discount</label></dt><dd><input class="input num" id="o-dis" name="discount" type="number" min="0" step="any" value="${o.discount || ''}" placeholder="0"></dd></div>
           <div class="total"><dt>Total</dt><dd class="num" data-total></dd></div></dl>
@@ -358,19 +425,19 @@
   }
 
   /* ---------- Products ---------- */
-  const moveButtons = (label) => `<button type="button" class="btn small" data-move="-1" aria-label="Move ${label} up">↑</button> <button type="button" class="btn small" data-move="1" aria-label="Move ${label} down">↓</button>`;
-  /** Up and down buttons that reorder a list and save the new order. */
+  const moveButtons = (label) => `<div class="move"><button type="button" data-move="-1" aria-label="Move ${label} earlier">←</button><button type="button" data-move="1" aria-label="Move ${label} later">→</button></div>`;
+  /** Arrow buttons that reorder a list and save the new order. */
   function reorder(main, list, path, render) {
     main.addEventListener('click', (event) => {
       const button = event.target.closest('[data-move]');
       if (!button) return;
-      const key = button.closest('tr').dataset.id;
+      const key = button.closest('[data-id]').dataset.id;
       const from = list.findIndex((x) => String(x.id) === key);
       const to = from + Number(button.dataset.move);
       if (to < 0 || to >= list.length) return;
       [list[from], list[to]] = [list[to], list[from]];
       render();
-      $(`tr[data-id="${CSS.escape(key)}"] [data-move="${button.dataset.move}"]`, main)?.focus();
+      $(`[data-id="${CSS.escape(key)}"] [data-move="${button.dataset.move}"]`, main)?.focus();
       api('PUT', path, { ids: list.map((x) => x.id) }).catch((error) => { toast(error.message); route(); });
     });
   }
@@ -385,14 +452,14 @@
       const category = $('select', main).value;
       const rows = products.filter((p) => (!category || p.category === category) && (!q || `${p.name} ${p.sku}`.toLowerCase().includes(q)));
       const all = !q && !category;
-      $('[data-list]', main).innerHTML = rows.length ? `<div class="table-wrap"><table class="cards"><thead><tr><th></th><th>Product</th><th class="right">Mahogany</th><th class="right">Segun</th><th>Shown as</th>${all ? '<th>Order</th>' : ''}</tr></thead><tbody>${rows.map((p) => `
-        <tr data-id="${p.id}" data-href="#/products/${p.id}"><td class="media"><img src="${esc(small(p.image))}" alt="" loading="lazy"></td><td><a href="#/products/${p.id}">${esc(p.name)}</a><br><small>${esc(p.sku)} · ${esc(categories.find((c) => c.id === p.category)?.label)}</small></td>
-        <td class="right num">${taka(p.mahogany)}</td><td class="right num">${taka(p.teak)}</td><td>${[p.active ? '' : '<span class="status">Hidden</span>', p.inStock ? '' : '<span class="status cancelled">Out of stock</span>', p.featured ? '<span class="status confirmed">On home page</span>' : ''].join(' ')}</td>${all ? `<td style="white-space:nowrap">${moveButtons(esc(p.name))}</td>` : ''}</tr>`).join('')}</tbody></table></div><p style="margin-top:12px"><small>${rows.length} of ${products.length} products</small></p>` : '<div class="table-wrap empty">No products match.</div>';
+      $('[data-list]', main).innerHTML = rows.length ? `<ul class="tiles">${rows.map((p) => `
+        <li data-id="${p.id}" class="${p.active ? '' : 'off'}"><div class="tile-photo"><img src="${esc(small(p.image))}" alt="" loading="lazy"><div>${p.active ? '' : '<span class="status">Hidden</span>'}${p.inStock ? '' : '<span class="status cancelled">Out of stock</span>'}${p.featured ? '<span class="status home">Home page</span>' : ''}</div></div>
+        <div class="tile-text"><a href="#/products/${p.id}">${esc(p.name)}</a><small>${esc(p.sku)} · ${esc(categories.find((c) => c.id === p.category)?.label)}</small>
+        <dl><div><dt>Mahogany</dt><dd class="num">${taka(p.mahogany)}</dd></div><div><dt>Segun</dt><dd class="num">${taka(p.teak)}</dd></div></dl></div>${all ? moveButtons(esc(p.name)) : ''}</li>`).join('')}</ul><p style="margin-top:16px"><small>${rows.length} of ${products.length} products</small></p>` : `<div class="panel empty">${ICON.products}<p>No products match.</p></div>`;
     };
     $('[type="search"]', main).addEventListener('input', render);
     $('select', main).addEventListener('change', render);
     reorder(main, products, '/admin/products/order', render);
-    linkRows(main);
     render();
   };
 
@@ -449,11 +516,10 @@
     if (!id) {
       main.innerHTML = `${head('Categories', '<a class="btn main" href="#/categories/new">Add category</a>')}<div data-list></div>`;
       const render = () => {
-        $('[data-list]', main).innerHTML = `<div class="table-wrap"><table class="cards"><thead><tr><th></th><th>Category</th><th class="right">Products</th><th>Order</th></tr></thead><tbody>${categories.map((c) => `
-          <tr data-id="${esc(c.id)}" data-href="#/categories/${esc(c.id)}"><td class="media"><img src="${esc(small(c.image))}" alt=""></td><td><a href="#/categories/${esc(c.id)}">${esc(c.label)}</a><br><small>/collection/${esc(c.id)}</small></td><td class="right num">${c.count}</td><td>${moveButtons(esc(c.label))}</td></tr>`).join('')}</tbody></table></div>`;
+        $('[data-list]', main).innerHTML = `<ul class="tiles wide">${categories.map((c) => `
+          <li data-id="${esc(c.id)}"><div class="tile-photo"><img src="${esc(small(c.image))}" alt=""></div><div class="tile-text"><a href="#/categories/${esc(c.id)}">${esc(c.label)}</a><small>${c.count} ${c.count === 1 ? 'product' : 'products'}</small></div>${moveButtons(esc(c.label))}</li>`).join('')}</ul>`;
       };
       reorder(main, categories, '/admin/categories/order', render);
-      linkRows(main);
       render();
       return;
     }
@@ -488,7 +554,7 @@
       groups.at(-1).fields.push(f);
     }
     const undo = (on) => `<button type="button" class="btn small" data-undo ${on ? '' : 'hidden'}>Use original</button>`;
-    main.innerHTML = `${head('Pages: text and photos', PAGE_URL[shown.page] ? `<a class="btn" href="${PAGE_URL[shown.page]}" target="_blank" rel="noopener">View page ↗</a>` : '')}
+    main.innerHTML = `${head('Text and photos', PAGE_URL[shown.page] ? `<a class="btn" href="${PAGE_URL[shown.page]}" target="_blank" rel="noopener">View page ↗</a>` : '')}
       <nav class="tabs" aria-label="Pages">${pages.map((p) => `<a href="#/pages/${p.page}" ${p === shown ? 'aria-current="page"' : ''}>${esc(p.label)}</a>`).join('')}</nav>
       <form>${shown.fields.some((f) => f.value.includes('{{count')) ? '<p class="soft">{{count}} is replaced by the number of products. Keep it as it is.</p>' : ''}
       ${groups.map((g) => `<section class="panel">${g.name ? `<h2>${esc(g.name)}</h2>` : ''}<div class="text-fields">${g.fields.map((f) => (f.type === 'image'
@@ -669,7 +735,7 @@
     const load = async () => {
       people = (await api('GET', `/admin/customers?${new URLSearchParams({ q: $('[type="search"]', main).value })}`)).customers;
       $('[data-list]', main).innerHTML = people.length ? `<div class="table-wrap"><table class="cards"><thead><tr><th>Name</th><th>Address</th><th class="right">Orders</th><th></th></tr></thead><tbody>${people.map((u) => `<tr data-id="${u.id}"><td><b>${esc(u.name)}</b> ${u.role === 'admin' ? '<span class="status confirmed">Admin</span>' : ''}<br><small class="num">${[u.phone, u.email].filter(Boolean).map(esc).join(' · ')}</small></td><td><small>${esc(u.address)}</small></td>
-        <td class="right num">${u.role === 'admin' ? '' : `${u.orders}<br><small>${taka(u.spent)}</small>`}</td><td class="right">${u.id === me.id ? '<small>You</small>' : '<button class="btn small" data-reset>New password</button> <button class="btn small danger" data-delete>Delete</button>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="table-wrap empty">No accounts match. Guests who order without an account are under Orders.</div>';
+        <td class="right num">${u.role === 'admin' ? '' : `${u.orders}<br><small>${taka(u.spent)}</small>`}</td><td class="right">${u.id === me.id ? '<small>You</small>' : '<button class="btn small" data-reset>New password</button> <button class="btn small danger" data-delete>Delete</button>'}</td></tr>`).join('')}</tbody></table></div>` : `<div class="panel empty">${ICON.customers}<p>No accounts match. Guests who order without an account are under Orders.</p></div>`;
     };
     let wait;
     $('[type="search"]', main).addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => load().catch((e) => toast(e.message)), 300); });
@@ -686,7 +752,7 @@
   VIEWS.messages = async (main) => {
     const { inquiries } = await api('GET', '/admin/inquiries');
     main.innerHTML = `${head('Messages')}<p class="soft">From the form on the contact page.</p>${inquiries.map((m) => `<section class="panel" data-id="${m.id}"><div class="head" style="margin-bottom:10px"><div><b>${esc(m.name)}</b> · <a class="num" href="tel:${esc(m.phone)}">${esc(m.phone)}</a><br><small>${when(m.createdAt)}${[m.wood, m.category].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</small></div>
-      <div class="actions"><button class="btn small" data-done="${!m.done}">${m.done ? 'Reopen' : 'Mark as done'}</button><button class="btn small danger" data-delete>Delete</button></div></div><p style="margin:0;white-space:pre-wrap;${m.done ? 'color:var(--soft)' : ''}">${esc(m.message) || '<span class="soft">No message</span>'}</p></section>`).join('') || '<div class="table-wrap empty">No messages yet.</div>'}`;
+      <div class="actions"><button class="btn small" data-done="${!m.done}">${m.done ? 'Reopen' : 'Mark as done'}</button><button class="btn small danger" data-delete>Delete</button></div></div><p style="margin:0;white-space:pre-wrap;${m.done ? 'color:var(--soft)' : ''}">${esc(m.message) || '<span class="soft">No message</span>'}</p></section>`).join('') || `<div class="panel empty">${ICON.messages}<p>No messages yet.</p></div>`}`;
     main.addEventListener('click', (event) => {
       const id = event.target.closest('[data-id]')?.dataset.id;
       const done = event.target.closest('[data-done]');

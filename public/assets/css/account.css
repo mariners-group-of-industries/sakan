@@ -2,7 +2,7 @@
    Account: sign in, orders, details and order tracking
    ========================================================================== */
 
-.account-photo { position: relative; isolation: isolate; overflow: hidden; background: var(--bg-espresso); }
+.account-photo { position: relative; isolation: isolate; overflow: clip; background: var(--bg-espresso); }
 .account-photo img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .account-photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(29 21 16 / 92%) 0%, rgb(29 21 16 / 55%) 42%, rgb(29 21 16 / 12%) 100%); }
 .account-photo-text { padding: clamp(28px, 4vw, 64px); color: var(--ink-on-dark); }
@@ -20,18 +20,24 @@
 .password-box button { position: absolute; top: 0; right: 0; bottom: 0; padding: 0 16px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 
 /* Signed out: photo beside the form */
-[data-state="guest"] .account-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: min(760px, calc(100svh - var(--header-height) - var(--topbar-height))); }
+[data-state="guest"] .account-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: clamp(520px, calc(100svh - var(--header-height) - var(--topbar-height) - 210px), 700px); }
 [data-state="guest"] .account-photo { display: flex; align-items: flex-end; }
-[data-state="guest"] .account-main { display: grid; align-content: center; padding: clamp(32px, 5vw, 80px) clamp(20px, 5vw, 80px); background: var(--bg-surface); }
+[data-state="guest"] .account-photo-text { position: sticky; bottom: 0; }
+[data-state="guest"] .account-main { display: grid; align-content: center; padding: clamp(28px, 3vw, 44px) clamp(20px, 5vw, 80px); background: var(--bg-surface); }
 .account-gate { width: 100%; max-width: 440px; margin-inline: auto; }
-.account-gate h2 + p { margin: 10px 0 28px; }
+.account-gate h2 + p { margin: 8px 0 20px; }
 .account-gate .btn { width: 100%; min-height: 52px; }
-.account-switch { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 32px; padding: 4px; border-radius: var(--radius-panel); background: var(--bg-subtle); }
+.account-switch { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 24px; padding: 4px; border-radius: var(--radius-panel); background: var(--bg-subtle); }
 .account-switch button { min-height: 44px; border: 0; border-radius: var(--radius-card); background: none; font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink-secondary); cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .account-switch button[aria-pressed="true"] { background: var(--bg-surface); color: var(--ink-primary); box-shadow: var(--shadow-sm); }
 
 /* Order tracking */
-.track-band { padding: clamp(48px, 6vw, 88px) 0; background: var(--bg-subtle); scroll-margin-top: var(--header-height); }
+.account-track-link { margin-top: 24px; min-height: 50px; border-color: #eee4d5; background: #eee4d5; color: #251c15; }
+.account-track-link:hover { background: #fff; border-color: #fff; color: #251c15; }
+[data-state="user"] .account-track-link { display: none; }
+.track-band { padding: clamp(32px, 3.6vw, 56px) 0 clamp(48px, 6vw, 80px); background: var(--bg-elevated); scroll-margin-top: var(--header-height); }
+.track-band h2 { display: flex; align-items: center; gap: 12px; }
+.track-band h2 svg { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .track-band .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 28px clamp(32px, 6vw, 96px); align-items: start; }
 .track-band h2 + p { margin-top: 10px; max-width: 34ch; }
 .track-form { grid-template-columns: 1fr 1fr auto; align-items: end; }
@@ -117,6 +123,7 @@
   .account-photo-text { padding: 24px 20px; }
   .account-photo h1 { font-size: clamp(2.2rem, 9vw, 3rem); }
   .account-photo p { margin-top: 8px; }
+  .account-track-link { margin-top: 16px; }
   [data-state="user"] .account-photo-text { padding-block: 24px; }
   .track-band .container { grid-template-columns: minmax(0, 1fr); }
   .account-layout { grid-template-columns: minmax(0, 1fr); }
