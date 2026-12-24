@@ -171,6 +171,11 @@ export function createViewer(canvas, on) {
   let pending = 0;
   let frame = 0;
   let last = 0;
+  let moving = false;    // the frame before this one asked for another
+  let quality = 1;       // share of the screen's own resolution while moving; less on slow devices
+  let late = [];         // for the latest frames in motion: did it come late?
+  let still = 0;         // timer for one full-resolution picture once it stops
+  let settled = true;
 
   /* ---- Pictures ---- */
   async function get(file) {
@@ -268,6 +273,15 @@ export function createViewer(canvas, on) {
   function step(now) {
     frame = 0;
     const dt = Math.min(50, now - last || 16);
+    // Most of the latest frames late: draw fewer pixels while it moves. One slow frame alone changes nothing.
+    if (moving && quality > 0.5) {
+      late.push(now - last > 25);
+      if (late.length > 16) late.shift();
+      if (late.length === 16 && late.filter(Boolean).length > 9) {
+        quality = Math.max(0.5, quality * 0.75);
+        late = [];
+      }
+    }
     last = now;
     let more = false;
     if (flight) {
@@ -301,7 +315,11 @@ export function createViewer(canvas, on) {
     }
     limit();
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    moving = more;
+    clearTimeout(still);
+    if (more || pointers.size) settled = quality === 1;
+    else if (!settled) still = setTimeout(() => { settled = true; draw(); }, 120);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2) * (settled ? 1 : quality);
     const [w, h] = [Math.round(canvas.clientWidth * ratio), Math.round(canvas.clientHeight * ratio)];
     if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];

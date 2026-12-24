@@ -23,6 +23,8 @@
 [data-state="guest"] .account-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: clamp(520px, calc(100svh - var(--header-height) - var(--topbar-height) - 210px), 700px); }
 [data-state="guest"] .account-photo { display: flex; align-items: flex-end; }
 [data-state="guest"] .account-photo-text { position: sticky; bottom: 0; }
+/* Room for the form that is on its way, so the footer does not jump. */
+.account-main:empty { min-height: 80svh; }
 [data-state="guest"] .account-main { display: grid; align-content: center; padding: clamp(28px, 3vw, 44px) clamp(20px, 5vw, 80px); background: var(--bg-surface); }
 .account-gate { width: 100%; max-width: 440px; margin-inline: auto; }
 .account-gate h2 + p { margin: 8px 0 20px; }

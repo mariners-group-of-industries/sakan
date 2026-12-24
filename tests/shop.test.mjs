@@ -58,6 +58,20 @@ test('without a database the site still shows the catalogue and refuses orders',
   db = await localDatabase();
 });
 
+test('browsers keep the shop data only until something in it changes', async () => {
+  const link = async () => (await guest('GET', '/')).text.match(/src="(\/store\.js\?v=\w+)"/)[1];
+  const now = await link();
+  assert.match((await guest('GET', now)).headers.get('cache-control'), /immutable/);
+  assert.match((await guest('GET', '/store.js?v=old')).headers.get('cache-control'), /max-age=0/);
+  await db.query('update products set mahogany = mahogany + 10 where id = 2');
+  try {
+    assert.notEqual(await link(), now);
+    assert.doesNotMatch((await guest('GET', now)).headers.get('cache-control'), /immutable/);
+  } finally {
+    await db.query('update products set mahogany = mahogany - 10 where id = 2');
+  }
+});
+
 test('the first admin needs the setup key, and there is only one setup', async () => {
   const body = { name: 'Owner', login: '01911111111', password: 'admin password' };
   assert.equal((await guest('POST', '/api/admin/setup', { ...body, key: 'wrong' })).status, 403);

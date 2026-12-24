@@ -62,7 +62,7 @@ The shop also gets an email about each new order, at the address in Settings or 
 - Prices always come from the database when an order is placed, never from the browser.
 - The advance is worked out on the server too: the product's own percent, or the shop's. Custom orders are made in the admin panel.
 - The cart stays in the browser, separately for each account and for guests.
-- After changing a CSS or JavaScript file, raise its `?v=` number in the templates.
+- After changing a CSS or JavaScript file, raise its `?v=` number in the templates. Browsers keep the old one for a day otherwise. `/store.js` gets its number by itself.
 
 ## Changing a 3D room
 

@@ -118,6 +118,13 @@
     return p.image.replace(/\.webp$/, '-sm.webp');
   }
 
+  // As in render.mjs: photos sent in the admin panel have a 640px copy, room photos an 828px one.
+  function photoSizes(url) {
+    if (!/\.webp$/.test(url)) return '';
+    const small = url.includes('/scenes/') ? 828 : 640;
+    return `${url.replace(/\.webp$/, '-sm.webp')} ${small}w, ${url} 1600w`;
+  }
+
   function getCardWood(productId) {
     return state.cardWoodOverrides[productId] || state.globalWood;
   }
@@ -507,6 +514,13 @@
     let three;           // the 3D module, its viewer and rooms, once someone has opened it
     let in3d = false;
 
+    const setPhoto = (photo, url, sizes) => {
+      if (photo.getAttribute('src') === url) return;
+      photo.sizes = sizes;
+      photo.srcset = photoSizes(url);
+      photo.src = url;
+    };
+
     // Fade only after the new photograph has loaded, never when changing wood.
     for (const photo of [roomPhoto, productImage]) {
       photo.addEventListener('load', () => {
@@ -551,7 +565,7 @@
         list.scrollTo({ left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
       }
       $('#piecePosition').textContent = `${String(position + 1).padStart(2, '0')} / ${String(pieces.length).padStart(2, '0')}`;
-      productImage.src = product.image;
+      setPhoto(productImage, product.image, '(max-width: 600px) 40vw, 480px');
       productImage.alt = product.name;
       $('#roomProductCode').textContent = `${product.sku}  ·  ${getCategoryLabel(product.category)}`;
       $('#roomProductTitle').textContent = product.name;
@@ -588,7 +602,7 @@
         three.viewer.show(room, pieces);
       } else {
         pieces = rooms[room].pieces;
-        roomPhoto.src = $('img', button).src;
+        setPhoto(roomPhoto, rooms[room].image, '(max-width: 900px) 100vw, 60vw');
         roomPhoto.alt = rooms[room].alt;
         roomPhoto.parentElement.dataset.scene = room;
         pins.innerHTML = pieces.map(({ name, x, y }, i) => pinHtml(name, i, x < 15 ? 'left-edge' : y < 50 ? 'upper' : 'center', `style="left:${x}%;top:${y}%"`)).join('');
@@ -602,7 +616,7 @@
 
     async function open3d() {
       if (three?.viewer) return;
-      three = { ...(await import('/assets/js/room-3d.js?v=1')) };
+      three = { ...(await import('/assets/js/room-3d.js?v=2')) };
       const touched = () => stage.classList.add('is-touched');
       three.viewer = three.createViewer($('canvas', stage), {
         pick(id) {
@@ -655,7 +669,7 @@
 
     for (const button of viewButtons) {
       const wants3d = button.dataset.view === '3d';
-      if (wants3d) button.addEventListener('pointerenter', () => import('/assets/js/room-3d.js?v=1').catch(() => {}), { once: true });
+      if (wants3d) button.addEventListener('pointerenter', () => import('/assets/js/room-3d.js?v=2').catch(() => {}), { once: true });
       button.addEventListener('click', async () => {
         if (wants3d === in3d) return;
         try {
@@ -1417,8 +1431,13 @@
       clearTimeout(timer);
       const paused = document.hidden || !visible || reducedMotion.matches;
       hero.classList.toggle('is-motion-paused', paused);
-      if (!paused) timer = setTimeout(() => {
-        setHeroSlide(state.heroSlide + 1);
+      if (!paused) timer = setTimeout(async () => {
+        const from = state.heroSlide;
+        const mine = timer;
+        const slides = $$('.hero-slide img', hero);
+        await slides[(from + 1) % slides.length]?.decode().catch(() => {}); // On a slow line, wait for the photo.
+        if (timer !== mine || state.heroSlide !== from) return;
+        setHeroSlide(from + 1);
         syncPlayback();
       }, 2000);
     }
@@ -1441,9 +1460,8 @@
      Event Delegation
      ========================================================================== */
   function initEvents() {
-    window.addEventListener('scroll', () => {
-      $('#siteHeader')?.classList.toggle('is-scrolled', window.scrollY > 12);
-    }, { passive: true });
+    const header = $('#siteHeader');
+    window.addEventListener('scroll', () => header?.classList.toggle('is-scrolled', window.scrollY > 12), { passive: true });
 
     document.addEventListener('click', (e) => {
       const target = e.target;
@@ -1820,7 +1838,6 @@
 
     // Stagger siblings within each grid; cap the delay so large catalogs stay responsive.
     const parentCounts = new Map();
-    const vh = window.innerHeight || 900;
 
     elements.forEach((el) => {
       if (el.dataset.revealBound === '1') return;
@@ -1832,15 +1849,9 @@
       const parent = el.parentElement || document.body;
       const idx = parentCounts.get(parent) || 0;
       parentCounts.set(parent, idx + 1);
-      el.style.setProperty('--reveal-delay', `${(idx % 4) * 80}ms`);
-
-      // Immediately reveal anything already visible in the initial viewport
-      const rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.94 && rect.bottom > 0) {
-        requestAnimationFrame(() => el.classList.add('is-revealed'));
-      } else {
-        observer.observe(el);
-      }
+      el.style.setProperty('--reveal-delay', `${(idx % 4) * 60}ms`);
+      // The observer also reports what is on the screen already; measuring here would lay the page out once per card.
+      observer.observe(el);
     });
   }
 

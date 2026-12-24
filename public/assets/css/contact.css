@@ -25,6 +25,31 @@
   border-radius: var(--radius-card);
 }
 
+.contact-info-item .pillar-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid var(--accent-border); border-radius: 50%; color: var(--accent); }
+.contact-info-item .pillar-icon svg { width: 20px; height: 20px; stroke-width: 1.5; }
+
+.contact-chat {
+  gap: 12px;
+  min-height: 56px;
+  margin-top: var(--sp-4);
+  padding: 8px 22px 8px 16px;
+  border-radius: 999px;
+  background: #0b6b46;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 6px 18px rgb(11 107 70 / 24%);
+}
+.contact-chat:hover { background: #075236; color: #fff; }
+.contact-chat .whatsapp-icon { width: 30px; height: 30px; }
+.contact-chat span { display: grid; line-height: 1.25; }
+.contact-chat small { font-size: 13px; font-weight: 400; opacity: .88; }
+
+@media (max-width: 360px) {
+  .contact-info-item { gap: 12px; padding: 16px; }
+  .contact-chat { gap: 9px; padding: 8px 16px 8px 12px; white-space: nowrap; }
+  .contact-chat .whatsapp-icon { width: 26px; height: 26px; }
+}
+
 .contact-form-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
